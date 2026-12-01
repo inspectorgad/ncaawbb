@@ -1,0 +1,29 @@
+# One-off check (Phase 7): can GitHub's runners reach ESPN's women's player
+# stats? One request per URL; responses are kept as a run artifact.
+# Removed once Phase 7 is decided.
+name: Probe ESPN (one-off)
+
+on:
+  push:
+    paths: [".github/workflows/probe.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch once each
+        run: |
+          mkdir out
+          UA="ncaawbb-composite/0.1 (personal non-commercial ratings dashboard)"
+          get() { code=$(curl -sS -A "$UA" --compressed -o "out/$1" -w "%{http_code} %{size_download}" --max-time 40 "$2" || echo "curl-failed"); echo "$1: $code" | tee -a out/summary.txt; head -c 400 "out/$1" 2>/dev/null; echo; }
+          get scoreboard.json "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?dates=20261130&groups=50&limit=5"
+          get byathlete.json "https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-college-basketball/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=false&page=1&limit=50&sort=offensive.avgPoints%3Adesc&season=2027&seasontype=2&group=50"
+          get rankings.json "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/rankings"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: espn-probe
+          path: out
