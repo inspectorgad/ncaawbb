@@ -1,6 +1,6 @@
 # One-off check (Phase 7): can GitHub's runners reach ESPN's women's player
-# stats? One request per URL; responses are kept as a run artifact.
-# Removed once Phase 7 is decided.
+# stats, and what does the response look like? One request per URL; the
+# results are printed to the log. Removed once Phase 7 is decided.
 name: Probe ESPN (one-off)
 
 on:
@@ -16,14 +16,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Fetch once each
+        shell: python
         run: |
-          mkdir out
-          UA="ncaawbb-composite/0.1 (personal non-commercial ratings dashboard)"
-          get() { code=$(curl -sS -A "$UA" --compressed -o "out/$1" -w "%{http_code} %{size_download}" --max-time 40 "$2" || echo "curl-failed"); echo "$1: $code" | tee -a out/summary.txt; head -c 400 "out/$1" 2>/dev/null; echo; }
-          get scoreboard.json "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?dates=20261130&groups=50&limit=5"
-          get byathlete.json "https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-college-basketball/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=false&page=1&limit=50&sort=offensive.avgPoints%3Adesc&season=2027&seasontype=2&group=50"
-          get rankings.json "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/rankings"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: espn-probe
-          path: out
+          import base64, gzip, json, urllib.request
+          UA = "ncaawbb-composite/0.1 (personal non-commercial ratings dashboard)"
+          def get(url):
+              req = urllib.request.Request(url, headers={"User-Agent": UA})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return r.status, r.read()
+          base = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-college-basketball/statistics/byathlete"
+          q = "?region=us&lang=en&contentorigin=espn&isqualified=false&page=1&limit=1000&sort=offensive.avgPoints%3Adesc&season=2027&seasontype=2&group=50"
+          status, raw = get(base + q)
+          d = json.loads(raw)
+          print("BYATHLETE", status, len(raw), json.dumps(d.get("pagination")))
+          for c in d.get("categories", []):
+              print("CATEGORY", c.get("name"), json.dumps(c.get("names")), json.dumps(c.get("labels")))
+          print("ATHLETE0", json.dumps(d["athletes"][0])[:4000])
+          print("FIXTURE_B64_BEGIN")
+          b = base64.b64encode(gzip.compress(raw, 9)).decode()
+          for i in range(0, len(b), 4000):
+              print("FX " + b[i:i + 4000])
+          print("FIXTURE_B64_END")
+          status, raw = get("https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?dates=20261130&groups=50&limit=400")
+          sb = json.loads(raw)
+          for e in sb.get("events", []):
+              for c in e["competitions"][0]["competitors"]:
+                  t = c["team"]
+                  print("TEAM", t.get("id"), "|", t.get("location"), "|", t.get("displayName"))
