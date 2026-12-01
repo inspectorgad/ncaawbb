@@ -8,11 +8,13 @@
 #   weight:  relative weight
 
 # Drop each team's highest and lowest input when it has at least this many.
-# With fewer inputs (Torvik alone for now) no trimming happens.
+# With three predictive inputs no trimming happens.
 trim_min_inputs: 4
 
 predictive:            # how good is the team?
-  - {sources: [torvik], metric: rating, kind: value, weight: 1.0}
+  - {sources: [torvik],          metric: rating, kind: value, weight: 0.50}
+  - {sources: [warrennolan_elo], metric: elo,    kind: value, weight: 0.30}
+  - {sources: [inhouse],         metric: rating, kind: value, weight: 0.20}
 
 resume:                # what has the team earned? (no ESPN strength of record for women)
   - {sources: [ncaa_net, warrennolan], metric: net_rank, kind: rank,  weight: 0.60}
@@ -24,11 +26,11 @@ resume:                # what has the team earned? (no ESPN strength of record f
 # scale_from only a rank is shown.
 stats:
   adj_o:
-    inputs: [[torvik, adj_o]]
+    inputs: [[torvik, adj_o], [inhouse, adj_o]]
     scale_from: [torvik]
     best: high
   adj_d:
-    inputs: [[torvik, adj_d]]
+    inputs: [[torvik, adj_d], [inhouse, adj_d]]
     scale_from: [torvik]
     best: low
   tempo:
@@ -36,5 +38,5 @@ stats:
     scale_from: [torvik]
     best: high          # rank 1 = fastest
   sos:
-    inputs: [[torvik, sos]]
+    inputs: [[torvik, sos], [inhouse, sos]]
     best: high          # rank 1 = toughest schedule

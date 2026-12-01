@@ -6,7 +6,7 @@ from ncaawbb.crosswalk import Crosswalk
 from ncaawbb.sources import REGISTRY
 
 N_TEAMS = 363  # D1 women's programs in 2026-27 (the men's 365 minus The Citadel and VMI)
-SOURCES = ["torvik", "warrennolan"]
+SOURCES = ["torvik", "warrennolan", "warrennolan_elo", "inhouse"]
 
 
 @pytest.fixture(scope="module")

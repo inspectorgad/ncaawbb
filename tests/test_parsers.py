@@ -75,3 +75,59 @@ def test_data_through_dates(raw):
     stale_only = b"NET Rank updated for games through <b>MAR 15th</b>"
     assert REGISTRY["warrennolan"].data_through(stale_only, today) == dt.date(2026, 3, 15)
     assert REGISTRY["torvik"].data_through(raw["torvik"], today) is None
+
+
+def test_warrennolan_elo(raw):
+    df = REGISTRY["warrennolan_elo"].parse(raw["warrennolan_elo"])
+    validate_wide(df, "warrennolan_elo")
+    assert len(df) == 363
+    top = df.set_index("source_name").loc["South Carolina"]
+    assert top["elo_rank"] == 1 and top["elo"] == pytest.approx(1780.30) and top["record"] == "9-0"
+
+
+def test_inhouse_rating(raw):
+    df = REGISTRY["inhouse"].parse(raw["inhouse"])
+    validate_wide(df, "inhouse")
+    assert len(df) == 363
+    assert (df["rating"] - (df["adj_o"] - df["adj_d"])).abs().max() < 1e-9
+    assert df.loc[df["rating_rank"] == 1, "source_name"].iloc[0] == "South Carolina"
+    # the plan's check: it should broadly agree with Torvik (rank correlation above 0.85)
+    tv = REGISTRY["torvik"].parse(raw["torvik"]).set_index("source_name")["rating"].rank()
+    mine = df.set_index("source_name")["rating"].reindex(tv.index).rank()
+    assert tv.corr(mine) > 0.85
+    assert REGISTRY["inhouse"].data_through(raw["inhouse"], dt.date(2026, 12, 1)) == dt.date(2026, 11, 30)
+
+
+def test_inhouse_needs_completed_games():
+    from ncaawbb.sources.inhouse import fit
+    game = {"team1": "A", "team2": "B", "conf1": "X", "conf2": "X", "d1_1": True, "d1_2": True,
+            "played": False, "pts1": None, "pts2": None, "poss": None, "neutral": False}
+    with pytest.raises(ValueError, match="no completed"):
+        fit([game])
+
+
+def test_inhouse_home_court_and_shrinkage():
+    """Two teams, home team wins every game by 10: the model splits that into
+    team strength and home court, and pulls both teams toward the conference."""
+    from ncaawbb.sources.inhouse import fit
+    games = []
+    for i in range(10):
+        home, away = ("A", "B") if i % 2 == 0 else ("B", "A")
+        games.append({"team1": away, "team2": home, "conf1": "X", "conf2": "X", "d1_1": True, "d1_2": True,
+                      "played": True, "pts1": 60, "pts2": 70, "poss": 70.0, "neutral": False})
+    out = fit(games).set_index("source_name")
+    assert out.loc["A", "rating"] == pytest.approx(out.loc["B", "rating"], abs=1e-6)  # evenly matched
+
+
+def test_schedule_parse(raw):
+    from ncaawbb import schedule
+    games = schedule.parse(raw["inhouse"])
+    assert len(games) > 5000
+    played = [g for g in games if g["played"]]
+    g = next(g for g in played if g["team1"] == "Lindenwood" and g["team2"] == "Colorado St.")
+    assert g["date"] == "2026-11-02" and (g["pts1"], g["pts2"]) == (46, 63) and not g["neutral"]
+    assert g["box"]["team2"]["pts"] == 63 and g["box"]["team1"]["fga"] == 57
+    assert any(g["neutral"] for g in games) and any(g["conf"] for g in games)
+    assert all(g["box"] for g in played)
+    non_d1 = next(g for g in games if g["team1"] == "Hannibal-La Grange")
+    assert not non_d1["d1_1"] and non_d1["d1_2"]

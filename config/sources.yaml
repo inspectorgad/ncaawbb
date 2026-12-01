@@ -16,12 +16,20 @@ stale_max_days: 3
 
 # Women's sources. ESPN BPI (not offered for women), Haslametrics and
 # TeamRankings (no women's ratings found) and CollegeBasketballData (men's
-# games only) are not used; see the README. Phase 1: Torvik only for
-# the Predictive score.
+# games only) are not used; see the README.
 sources:
   torvik:
     enabled: true
     url: "https://barttorvik.com/ncaaw/{season}_team_results.csv"
+  warrennolan_elo:
+    enabled: true
+    # Chess-style ELO from wins and losses (margins are not used).
+    url: "https://www.warrennolan.com/basketballw/{season}/elo"
+  inhouse:
+    enabled: true
+    # Our own rating, fit to this season's scores. The same file also feeds
+    # the team pages and the game predictions; it is downloaded once per run.
+    url: "https://barttorvik.com/ncaaw/{season}_super_sked.csv"
   warrennolan:
     enabled: true
     url: "https://www.warrennolan.com/basketballw/{season}/net"

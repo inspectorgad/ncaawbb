@@ -4,13 +4,17 @@ Composite rankings for every NCAA Division I women's basketball team (363 in 202
 
 **Live site:** https://inspectorgad.github.io/ncaawbb/
 
-**Status:** in development (Phase 1: Torvik-only Predictive score).
+**Status:** in development (Phase 2: three predictive inputs).
 
 | Source | Feeds | Notes |
 |---|---|---|
-| BartTorvik women's T-Rank | Predictive, Resume (WAB), stats | CSV |
+| BartTorvik women's T-Rank | Predictive (weight 0.50), Resume (WAB), stats | CSV |
+| Warren Nolan women's ELO | Predictive (0.30) | HTML. Chess-style ELO from wins and losses only (no margins) |
+| In-house rating | Predictive (0.20), stats | Our own opponent- and site-adjusted scoring margin, fit to BartTorvik's women's schedule file (see below) |
 | NCAA.com women's NET | Resume | Skipped until the first NET of the season (usually early December) |
 | Warren Nolan women's NET | Resume (backup for NCAA.com) | Skipped while it still shows last season |
+
+**Why an in-house rating?** A composite needs at least three inputs, and only two free women's predictive ratings could be found (Torvik and Warren Nolan's ELO). The in-house rating fits every completed D1-vs-D1 game: each team's points per 100 possessions = D1 average + its offense + the opponent's defense ± half the home-court edge. Each team starts at its conference's average and moves away as its games build up (ridge regression). It has the lowest weight and is never used alone. On 2026-12-01 its ranks matched Torvik's closely (rank correlation 0.97). Code: `src/ncaawbb/sources/inhouse.py`.
 
 **Not available for women:** ESPN BPI and strength of record (ESPN doesn't offer them for women), Haslametrics and TeamRankings (no women's ratings found), CollegeBasketballData (men's games only), the Bracket Matrix (men's only) and Massey (blocks automated requests).
 

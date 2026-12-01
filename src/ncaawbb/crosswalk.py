@@ -19,7 +19,11 @@ from . import DATA_DIR
 
 ID_SOURCES: dict[str, str] = {}  # sources matched by an id column in teams.csv (none so far)
 # source -> the source whose team-name spellings it uses
-SHARED_ALIASES: dict[str, str] = {}
+SHARED_ALIASES = {
+    "inhouse": "torvik",            # built from Torvik's schedule file
+    "warrennolan_elo": "warrennolan",
+    "warrennolan_polls": "warrennolan",
+}
 
 
 @dataclass

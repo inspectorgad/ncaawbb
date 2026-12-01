@@ -28,12 +28,12 @@ def test_offline_run(fixtures_dir, tmp_path):
     table, statuses = pipeline.run(fixtures=fixtures_dir, paths=paths, today=TODAY)
     status = {s.source: s.status for s in statuses}
     assert status == {
-        "torvik": "ok", "warrennolan": "ok",
+        "torvik": "ok", "warrennolan_elo": "ok", "inhouse": "ok", "warrennolan": "ok",
         # saved NCAA page is last season's final NET: skipped, not failed
         "ncaa_net": "not_current",
     }
     assert len(table) == 363
-    assert (table["pred_n"] == 1).all()   # Torvik alone (Phase 1)
+    assert (table["pred_n"] == 3).all()   # Torvik, Warren Nolan ELO, in-house
     assert (table["res_n"] == 2).all()    # Warren Nolan NET + Torvik WAB
 
     latest = json.loads((paths.site_data / "latest.json").read_text())
@@ -41,7 +41,7 @@ def test_offline_run(fixtures_dir, tmp_path):
     top = latest["teams"][0]
     assert top["id"] == "south-carolina" and top["pred"]["rank"] == 1
     assert set(top["stats"]) == {"adj_em", "adj_o", "adj_d", "tempo", "sos"}
-    assert {"torvik", "warrennolan"} == set(top["sources"])
+    assert {"torvik", "warrennolan_elo", "inhouse", "warrennolan"} == set(top["sources"])
     assert top["record"] == "9-0"
 
     meta = json.loads((paths.site_data / "meta.json").read_text())
@@ -180,3 +180,9 @@ def test_history_index_lists_only_dates_across_runs(fixtures_dir, tmp_path):
     pipeline.run(fixtures=fixtures_dir, paths=paths, today=TODAY + dt.timedelta(days=1))
     index = json.loads((paths.site_data / "history" / "index.json").read_text())
     assert index == ["2026-12-01", "2026-12-02"]
+
+
+def test_fixture_lookup_keeps_similar_source_names_apart(fixtures_dir):
+    assert pipeline.find_fixture(fixtures_dir, "warrennolan").name.startswith("warrennolan_2027")
+    assert pipeline.find_fixture(fixtures_dir, "warrennolan_elo").name.startswith("warrennolan_elo")
+    assert pipeline.find_fixture(fixtures_dir, "sked").name.startswith("sked_torvik")
