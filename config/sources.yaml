@@ -37,3 +37,7 @@ sources:
     enabled: true
     # Usually first published in early December; skipped until it covers this season.
     url: "https://www.ncaa.com/rankings/basketball-women/d1/ncaa-womens-basketball-net-rankings"
+  warrennolan_polls:
+    enabled: true
+    # AP and Coaches polls (top 25); display only, not in the composite.
+    url: "https://www.warrennolan.com/basketballw/{season}/polls"

@@ -131,3 +131,21 @@ def test_schedule_parse(raw):
     assert all(g["box"] for g in played)
     non_d1 = next(g for g in games if g["team1"] == "Hannibal-La Grange")
     assert not non_d1["d1_1"] and non_d1["d1_2"]
+
+
+def test_polls(raw):
+    from ncaawbb.crosswalk import Crosswalk
+    df = REGISTRY["warrennolan_polls"].parse(raw["warrennolan_polls"])
+    validate_wide(df, "warrennolan_polls", min_teams=REGISTRY["warrennolan_polls"].min_teams)
+    ap = df.dropna(subset=["ap_rank"])
+    assert len(ap) == 25 and ap["ap_rank"].min() == 1 and ap["ap_rank"].max() == 25
+    top = df.set_index("source_name").loc["South Carolina"]  # "(33)" first-place votes stripped
+    assert top["ap_rank"] == 1 and top["ap_points"] == 825
+    assert df["coaches_rank"].isna().all()  # Coaches table empty on the saved page
+    mapped, unmatched = Crosswalk.load().apply("warrennolan_polls", df)
+    assert unmatched == [] and len(mapped) == 25
+
+
+def test_polls_page_without_poll_tables_is_an_error():
+    with pytest.raises(ValueError):
+        REGISTRY["warrennolan_polls"].parse(b"<table><tr><th>x</th></tr><tr><td>1</td></tr></table>")

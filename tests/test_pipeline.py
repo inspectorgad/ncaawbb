@@ -31,6 +31,7 @@ def test_offline_run(fixtures_dir, tmp_path):
         "torvik": "ok", "warrennolan_elo": "ok", "inhouse": "ok", "warrennolan": "ok",
         # saved NCAA page is last season's final NET: skipped, not failed
         "ncaa_net": "not_current",
+        "warrennolan_polls": "ok",
     }
     assert len(table) == 363
     assert (table["pred_n"] == 3).all()   # Torvik, Warren Nolan ELO, in-house
@@ -41,7 +42,8 @@ def test_offline_run(fixtures_dir, tmp_path):
     top = latest["teams"][0]
     assert top["id"] == "south-carolina" and top["pred"]["rank"] == 1
     assert set(top["stats"]) == {"adj_em", "adj_o", "adj_d", "tempo", "sos"}
-    assert {"torvik", "warrennolan_elo", "inhouse", "warrennolan"} == set(top["sources"])
+    assert {"torvik", "warrennolan_elo", "inhouse", "warrennolan", "warrennolan_polls"} == set(top["sources"])
+    assert top["sources"]["warrennolan_polls"]["ap_rank"] == 1
     assert top["record"] == "9-0"
 
     sc = json.loads((paths.site_data / "team" / "south-carolina.json").read_text())

@@ -10,7 +10,8 @@ FILES = {
     "warrennolan": "warrennolan_2027_net.html.gz",
     "warrennolan_elo": "warrennolan_elo_2027.html.gz",
     "inhouse": "sked_torvik_2027.csv.gz",  # the in-house rating is fit to Torvik's schedule file
-    "ncaa_net": "ncaa_net.html.gz",  # saved before the first 2026-27 NET: last season's final
+    "ncaa_net": "ncaa_net.html.gz",
+    "warrennolan_polls": "warrennolan_polls_2027.html.gz",  # saved before the first 2026-27 NET: last season's final
 }
 
 
