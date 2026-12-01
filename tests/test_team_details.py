@@ -98,3 +98,20 @@ def test_schedule_falls_back_to_a_recent_saved_copy(tmp_path, monkeypatch):
     assert status == "stale (2026-12-01)" and len(games) > 5000
     with pytest.raises(FetchError):
         schedule.load(2027, day + dt.timedelta(days=4), tmp_path)
+
+
+def test_a_failed_schedule_download_is_not_retried_in_the_same_run(monkeypatch):
+    from ncaawbb.fetching import FetchError
+
+    calls = []
+
+    def refuse(url, session=None):
+        calls.append(url)
+        raise FetchError("403")
+
+    monkeypatch.setattr(schedule, "fetch_bytes", refuse)
+    monkeypatch.setattr(schedule, "_memo", {})
+    for _ in range(2):  # the in-house rating, then the team pages
+        with pytest.raises(FetchError):
+            schedule.fetch_raw("https://barttorvik.com/ncaaw/2027_super_sked.csv")
+    assert len(calls) == 1

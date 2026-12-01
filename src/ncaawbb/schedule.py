@@ -41,14 +41,25 @@ COL = {
 BOX_STATS = ["fgm", "fga", "tpm", "tpa", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf", "pts"]
 BOX_T1, BOX_T2 = 4, 4 + len(BOX_STATS)
 
-_memo: dict[str, bytes] = {}
+_memo: dict[str, bytes | Exception] = {}
 
 
 def fetch_raw(url: str, session: requests.Session | None = None) -> bytes:
-    """Download once per run; later calls reuse the same bytes."""
+    """Download once per run; later calls reuse the same bytes.
+
+    A failure is remembered too: the in-house rating and the team pages both
+    ask for this file, and a second try would repeat Torvik's whole 403
+    retry cycle (up to 7 minutes of waiting) for nothing.
+    """
     if url not in _memo:
-        _memo[url] = fetch_bytes(url, session)
-    return _memo[url]
+        try:
+            _memo[url] = fetch_bytes(url, session)
+        except Exception as exc:  # noqa: BLE001 - re-raised below, now and on later calls
+            _memo[url] = exc
+    result = _memo[url]
+    if isinstance(result, Exception):
+        raise result
+    return result
 
 
 def _num(v: str) -> float | None:
