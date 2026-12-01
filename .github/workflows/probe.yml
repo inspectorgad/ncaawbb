@@ -25,21 +25,14 @@ jobs:
               with urllib.request.urlopen(req, timeout=60) as r:
                   return r.status, r.read()
           base = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-college-basketball/statistics/byathlete"
-          q = "?region=us&lang=en&contentorigin=espn&isqualified=false&page=1&limit=1000&sort=offensive.avgPoints%3Adesc&season=2027&seasontype=2&group=50"
-          status, raw = get(base + q)
-          d = json.loads(raw)
-          print("BYATHLETE", status, len(raw), json.dumps(d.get("pagination")))
-          for c in d.get("categories", []):
-              print("CATEGORY", c.get("name"), json.dumps(c.get("names")), json.dumps(c.get("labels")))
-          print("ATHLETE0", json.dumps(d["athletes"][0])[:4000])
-          print("FIXTURE_B64_BEGIN")
-          b = base64.b64encode(gzip.compress(raw, 9)).decode()
-          for i in range(0, len(b), 4000):
-              print("FX " + b[i:i + 4000])
-          print("FIXTURE_B64_END")
-          status, raw = get("https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?dates=20261130&groups=50&limit=400")
+          common = "?region=us&lang=en&contentorigin=espn&page=1&limit=5&season=2027&seasontype=2&group=50"
+          for label, extra in (("qualified", "&isqualified=true&sort=offensive.avgPoints%3Adesc"),
+                               ("by_minutes", "&isqualified=false&sort=general.avgMinutes%3Adesc")):
+              status, raw = get(base + common + extra)
+              d = json.loads(raw)
+              names = {c["name"]: c["names"] for c in d["categories"]}
+              mins = [a["categories"][[c["name"] for c in a["categories"]].index("general")]["values"][names["general"].index("avgMinutes")] for a in d["athletes"]]
+              print("PAGE", label, status, json.dumps(d.get("pagination", {}).get("count")), "avgMinutes:", mins)
+          status, raw = get("https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?dates=20261130&groups=50&limit=5")
           sb = json.loads(raw)
-          for e in sb.get("events", []):
-              for c in e["competitions"][0]["competitors"]:
-                  t = c["team"]
-                  print("TEAM", t.get("id"), "|", t.get("location"), "|", t.get("displayName"))
+          print("SCOREBOARD", status, len(sb.get("events", [])))
