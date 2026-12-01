@@ -1048,17 +1048,16 @@ const PLAYER_COLS = [
     cell: (p) => { const t = state.byId.get(p.team_id);
       return `<a class="team-link" href="${playerHref(p)}">${t ? logo(t, 22) : ""}<span class="tname">${esc(p.name)}</span></a>
         <span class="conf">${esc(t ? t.short : "")}${p.yr ? ` · ${esc(p.yr)}` : ""}</span>`; } },
-  { key: "role", label: "Role", title: "Torvik's role label (e.g. Pure PG, Wing F, Stretch 4); basic position if no match", get: (p) => p.role || p.pos, dir: 1, cls: "l muted", cell: (p) => esc(p.role || p.pos || "–") },
+  { key: "role", label: "Pos", title: "Position (G, F, C) as ESPN lists it", get: (p) => p.role || p.pos, dir: 1, cls: "l muted", cell: (p) => esc(p.role || p.pos || "–") },
   { key: "min_pct", label: "Min%", title: "Share of the team's minutes played (eligibility needs 40%+)", get: (p) => p.min_pct, dir: -1, cell: (p) => fmt(p.min_pct, 1) },
   { key: "pts", label: "PTS", title: "Points per game", get: (p) => p.pts, dir: -1, cell: (p) => fmt(p.pts, 1) },
   { key: "reb", label: "REB", title: "Rebounds per game", get: (p) => p.reb, dir: -1, cell: (p) => fmt(p.reb, 1) },
   { key: "ast", label: "AST", title: "Assists per game", get: (p) => p.ast, dir: -1, cell: (p) => fmt(p.ast, 1) },
   { key: "ts", label: "TS%", title: "True shooting %: efficiency counting threes and free throws (~55% average, 65%+ elite)", get: (p) => p.ts, dir: -1, cell: (p) => fmt(p.ts, 1) },
-  { key: "usage", label: "USG", title: "Usage %: share of team possessions the player finishes while on the floor (~20% average)", get: (p) => p.usage, dir: -1, cell: (p) => fmt(p.usage, 1) },
-  { key: "ws40", label: "WS/40", get: (p) => p.metrics.ws40.value, dir: -1, metric: "ws40", cell: (p) => fmt(p.metrics.ws40.value, 3) },
-  { key: "porpag", label: "PORPAG", get: (p) => p.metrics.porpag.value, dir: -1, metric: "porpag", cell: (p) => fmt(p.metrics.porpag.value, 1) },
-  { key: "bpm", label: "BPM", get: (p) => p.metrics.bpm.value, dir: -1, metric: "bpm", cell: (p) => signed(p.metrics.bpm.value, 1) },
-  { key: "score", label: "Score", title: "Composite: average z-score of WS/40, PORPAG and BPM (0 = average eligible player)", get: (p) => p.score, dir: -1, cell: (p) => `<b>${fmt(p.score, 2)}</b>` },
+  { key: "gmsc40", label: "GmSc/40", get: (p) => p.metrics.gmsc40.value, dir: -1, metric: "gmsc40", cell: (p) => fmt(p.metrics.gmsc40.value, 1) },
+  { key: "sv40", label: "Scoring/40", get: (p) => p.metrics.sv40.value, dir: -1, metric: "sv40", cell: (p) => signed(p.metrics.sv40.value, 1) },
+  { key: "stk40", label: "STL+BLK/40", get: (p) => p.metrics.stk40.value, dir: -1, metric: "stk40", cell: (p) => fmt(p.metrics.stk40.value, 1) },
+  { key: "score", label: "Score", title: "Composite: average z-score of Game Score/40, Scoring value/40 and Steals+blocks/40 (0 = average eligible player)", get: (p) => p.score, dir: -1, cell: (p) => `<b>${fmt(p.score, 2)}</b>` },
 ];
 const playersUi = { sort: "rank", dir: 1 };
 
@@ -1069,16 +1068,14 @@ async function renderPlayers() {
     $("#app").innerHTML = `<p class="empty">Player ratings aren't available yet.</p>`; return;
   }
   if (!location.hash.startsWith("#/players")) return;
-  const tv = doc.sources?.torvik || "";
-  const note = tv === "ok" ? "" : tv.startsWith("stale")
-    ? ` Box plus/minus is from Torvik's last good file (${esc(tv.replace(/^stale \(|\)$/g, ""))}).`
-    : " Torvik is unavailable today, so box plus/minus is left out.";
+  const src = doc.sources?.espn || "";
+  const note = src.startsWith("stale") ? ` Today's ESPN download failed, so these are from ${esc(src.replace(/^stale \(|\)$/g, ""))}.` : "";
   $("#app").innerHTML = `
     <div class="view-head">
       <h2 class="view-title">Top 50 Players</h2>
       <div class="help-row">${helpLink(HELP.players, "How players are rated")}</div>
-      <p class="desc">Our own composite player rating: <b>win shares per 40</b>, <b>PORPAG</b> (points over replacement per game) and
-      <b>box plus/minus</b>, each turned into a z-score among the ${fmtInt(doc.eligible)} D1 players with at least
+      <p class="desc">Our own composite player rating from box scores: <b>Game Score per 40 minutes</b>, <b>scoring value per 40</b> (points above
+      average shooting on the same attempts) and <b>steals + blocks per 40</b>, each turned into a z-score among the ${fmtInt(doc.eligible)} D1 players with at least
       ${Math.round(doc.min_share * 100)}% of their team's minutes, then averaged. Early-season numbers move a lot.${note}
       Click a player for the breakdown.</p>
     </div>
@@ -1086,7 +1083,8 @@ async function renderPlayers() {
       <thead><tr>${PLAYER_COLS.map((c) => `<th scope="col" data-key="${c.key}" class="${c.cls?.includes("l") ? "l " : ""}${c.cls?.includes("sticky2") ? "sticky2" : c.cls?.includes("sticky") ? "sticky" : ""}"
         title="${esc(c.metric ? doc.metrics.find((m) => m.key === c.metric)?.desc || "" : c.title || "")}">${esc(c.label)}</th>`).join("")}</tr></thead>
       <tbody id="ptbody"></tbody></table></div>
-    <p class="legend-note">Shading marks how high each metric ranks among eligible players. Sources: CollegeBasketballData (box stats, win shares, PORPAG) and BartTorvik (box plus/minus, class, height, role).</p>`;
+    <p class="legend-note">Shading marks how high each metric ranks among eligible players. Source: ESPN player statistics (box totals); team minutes from BartTorvik's schedule.
+    Advanced player metrics (win shares, box plus/minus) aren't freely available for women, so these are box-score measures only.</p>`;
   const draw = () => {
     const col = PLAYER_COLS.find((c) => c.key === playersUi.sort);
     const rows = doc.top.slice().sort((a, b) => {
@@ -1114,7 +1112,7 @@ function renderRoster(d) {
   if (!el) return;
   const roster = d.players || [];
   if (!roster.length) { el.innerHTML = `<p class="empty">No player data.</p>`; return; }
-  el.innerHTML = `<table class="plain"><thead><tr><th class="l">Player</th><th class="l">Role</th><th>Min%</th><th>PTS</th><th>REB</th><th>AST</th><th>Rank</th></tr></thead>
+  el.innerHTML = `<table class="plain"><thead><tr><th class="l">Player</th><th class="l">Pos</th><th>Min%</th><th>PTS</th><th>REB</th><th>AST</th><th>Rank</th></tr></thead>
     <tbody>${roster.map((p) => `<tr${p.eligible ? "" : ' class="muted"'}>
       <td class="l"><a href="${playerHref(p)}">${esc(p.name)}</a>${p.num ? `<span class="sub">#${esc(p.num)}</span>` : ""}</td>
       <td class="l">${esc([p.role || p.pos, p.yr].filter(Boolean).join(" · ") || "–")}</td>
@@ -1151,8 +1149,8 @@ async function renderPlayer(teamId, playerId) {
       ${tile("Points", fmt(p.pts, 1), "per game")}
       ${tile("Rebounds", fmt(p.reb, 1), "per game")}
       ${tile("Assists", fmt(p.ast, 1), "per game")}
-      ${tile("True shooting", `${fmt(p.ts, 1)}%`, `usage ${fmt(p.usage, 1)}%`)}
-      ${tile("Off / Def rating", `${fmt(p.ortg, 0)} / ${fmt(p.drtg, 0)}`, "points per 100 possessions")}
+      ${tile("True shooting", `${fmt(p.ts, 1)}%`, `eFG ${fmt(p.efg, 1)}%`)}
+      ${tile("Steals + blocks", fmt((p.stl ?? 0) + (p.blk ?? 0), 1), "per game")}
     </div>
     <div class="grid2">
       <section class="card">
@@ -1162,10 +1160,9 @@ async function renderPlayer(teamId, playerId) {
           <thead><tr><th class="l">Metric</th><th>Value</th><th>Rank</th><th>z</th><th class="l">Source</th></tr></thead>
           <tbody>${metrics.map((m) => { const v = p.metrics[m.key] || {};
             return `<tr title="${esc(m.desc)}"><td class="l">${esc(m.label)}<div class="sub" style="margin-left:0">${esc(m.desc)}</div></td>
-              <td>${v.value == null ? "–" : m.key === "bpm" ? signed(v.value, 1) : fmt(v.value, m.key === "ws40" ? 3 : 1)}</td>
+              <td>${v.value == null ? "–" : m.key === "sv40" ? signed(v.value, 1) : fmt(v.value, 1)}</td>
               <td>${v.rank ? fmtInt(v.rank) : "–"}</td><td>${v.z == null ? "–" : signed(v.z, 2)}</td><td class="l">${esc(m.source)}</td></tr>`; }).join("")}
           </tbody></table></div>
-        ${p.obpm != null ? `<p class="desc" style="margin-top:8px">Box plus/minus split: offense ${signed(p.obpm, 1)}, defense ${signed(p.dbpm, 1)}.</p>` : ""}
       </section>
       <section class="card">
         <h3>Per game & shooting</h3>
@@ -1174,7 +1171,7 @@ async function renderPlayer(teamId, playerId) {
           ${[["Minutes", fmt(p.mpg, 1)], ["Points", fmt(p.pts, 1)], ["Rebounds", fmt(p.reb, 1)], ["Assists", fmt(p.ast, 1)],
              ["Steals", fmt(p.stl, 1)], ["Blocks", fmt(p.blk, 1)], ["Turnovers", fmt(p.tov, 1)],
              ["Effective FG %", `${fmt(p.efg, 1)}%`], ["3-point %", `${fmt(p.fg3, 1)}% (${fmt(p.fg3a, 1)} att.)`],
-             ["Free throw %", `${fmt(p.ft, 1)}%`], ["Win shares (total)", fmt(p.ws, 2)], ["Starts", fmtInt(p.starts)]]
+             ["Free throw %", `${fmt(p.ft, 1)}%`], ["Games", fmtInt(p.games)]]
             .map(([k, v]) => `<tr><td class="l">${k}</td><td>${v}</td></tr>`).join("")}
         </tbody></table></div>
       </section>

@@ -156,8 +156,9 @@ table.rank { border-collapse: separate; border-spacing: 0; width: 100%; min-widt
 .rank thead th[aria-sort="ascending"]::after { content: " ▲"; font-size: 9px; }
 .rank thead th[aria-sort="descending"]::after { content: " ▼"; font-size: 9px; }
 .rank thead th.group { cursor: default; text-align: center; font-size: 11px; color: var(--text-muted); }
-.rank tbody tr.team-row:nth-child(even of .team-row) td { background: color-mix(in oklab, var(--surface-2) 45%, var(--surface-1)); }
-.rank tbody tr:hover td { background: var(--surface-2); }
+/* background-color only: the shorthand would also clear the heat shading (a background-image) */
+.rank tbody tr.team-row:nth-child(even of .team-row) td { background-color: color-mix(in oklab, var(--surface-2) 45%, var(--surface-1)); }
+.rank tbody tr:hover td { background-color: var(--surface-2); }
 .rank td { border-bottom: 1px solid var(--grid); }
 .rank .l { text-align: left; }
 .rank .sticky { position: sticky; left: 0; z-index: 1; background: var(--surface-1); }
@@ -165,7 +166,7 @@ table.rank { border-collapse: separate; border-spacing: 0; width: 100%; min-widt
 .rank .sticky2 { position: sticky; left: 44px; z-index: 1; background: var(--surface-1); box-shadow: 1px 0 0 var(--border); }
 .rank thead .sticky2 { z-index: 3; background: var(--surface-2); }
 .rank tbody tr.team-row:nth-child(even of .team-row) td.sticky, .rank tbody tr.team-row:nth-child(even of .team-row) td.sticky2 {
-  background: color-mix(in oklab, var(--surface-2) 45%, var(--surface-1));
+  background-color: color-mix(in oklab, var(--surface-2) 45%, var(--surface-1));
 }
 .rank td.rk { width: 44px; min-width: 44px; font-family: var(--font-display); font-weight: 700; font-size: 17px; }
 .rank tr.top25 td.rk { color: var(--accent); }

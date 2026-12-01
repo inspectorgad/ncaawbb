@@ -29,7 +29,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import DATA_DIR, EASTERN, PROJECT_ROOT, build_site_data, composite, schedule, team_details, today_eastern
+from . import DATA_DIR, EASTERN, PROJECT_ROOT, build_site_data, composite, players, schedule, team_details, today_eastern
 from .config import load_sources_config
 from .crosswalk import Crosswalk
 from .fetching import NotConfigured, make_session
@@ -183,12 +183,15 @@ def run(
         fixtures=fixtures, url=sched_url, max_days=int(cfg.get("stale_max_days", 3)),
         table=table, now=now, prediction_settings=weights.get("predictions"),
     )
+    player_status = players.run(
+        cfg["season"], today, crosswalk, site_data=paths.site_data, cache_dir=paths.cache, fixtures=fixtures,
+    )
     meta = {
         "as_of": today.isoformat(),
         "season": cfg["season"],
         "sources": [asdict(s) for s in statuses],
         "team_details": details,
-        "players": {"status": "not_run"},
+        "players": player_status,
         "weights": weights,
     }
     build_site_data.write(paths.site_data, table, long, crosswalk.teams, meta)
