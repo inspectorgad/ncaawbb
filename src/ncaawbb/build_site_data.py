@@ -16,7 +16,7 @@ from typing import Any
 
 import pandas as pd
 
-from . import movement
+from . import bracket, movement
 
 HISTORY_FIELDS = ["pred_rank", "res_rank", "pred_z", "res_z"]
 QUAD_SOURCES = ["ncaa_net"]  # first one with quad records wins
@@ -68,6 +68,7 @@ def team_records(composite: pd.DataFrame, long: pd.DataFrame, teams: pd.DataFram
     blocks = source_blocks(long)
     info = teams.set_index("team_id")
     stat_names = [s for s in STATS if f"{s}_rank" in composite.columns]
+    proj = bracket.project(composite, teams)
     records = []
     for team_id, row in composite.iterrows():
         src = blocks.get(team_id, {})
@@ -100,6 +101,7 @@ def team_records(composite: pd.DataFrame, long: pd.DataFrame, teams: pd.DataFram
                     "predictive": {c[3:]: clean(row[c]) for c in composite.columns if c.startswith("zp:")},
                     "resume": {c[3:]: clean(row[c]) for c in composite.columns if c.startswith("zr:")},
                 },
+                "proj": proj.get(team_id),
                 "sources": src,
             }
         )

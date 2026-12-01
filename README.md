@@ -4,7 +4,7 @@ Composite rankings for every NCAA Division I women's basketball team (363 in 202
 
 **Live site:** https://inspectorgad.github.io/ncaawbb/
 
-**Status:** in development (Phase 4: polls).
+**Status:** in development (Phase 5: projected bracket).
 
 | Source | Feeds | Notes |
 |---|---|---|
@@ -15,6 +15,7 @@ Composite rankings for every NCAA Division I women's basketball team (363 in 202
 | Warren Nolan women's NET | Resume (backup for NCAA.com) | Skipped while it still shows last season |
 | BartTorvik women's schedule file | In-house rating, team pages (stats, four factors, game log) | CSV, downloaded once per run |
 | AP & Coaches polls | Display only | From Warren Nolan's polls page |
+| Projected NCAA field | Display only | **Our own projection** (`src/ncaawbb/bracket.py`): no free women's bracketology consensus exists |
 
 **Why an in-house rating?** A composite needs at least three inputs, and only two free women's predictive ratings could be found (Torvik and Warren Nolan's ELO). The in-house rating fits every completed D1-vs-D1 game: each team's points per 100 possessions = D1 average + its offense + the opponent's defense ± half the home-court edge. Each team starts at its conference's average and moves away as its games build up (ridge regression). It has the lowest weight and is never used alone. On 2026-12-01 its ranks matched Torvik's closely (rank correlation 0.97). Code: `src/ncaawbb/sources/inhouse.py`.
 

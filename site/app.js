@@ -996,9 +996,9 @@ function renderBracket() {
   for (const t of field) (lines[t.proj.seed] ||= []).push(t);
   const bubble = state.latest.teams.filter((t) => t.proj?.bubble)
     .sort((a, b) => a.proj.bubble_rank - b.proj.bubble_rank);
-  const chip = (t) => {
+  const chip = (t, label) => {
     const p = t.proj;
-    const tags = [p.auto ? "auto bid" : "at-large", p.first_four ? "First Four" : ""].filter(Boolean).join(" · ");
+    const tags = label || [p.auto ? "auto bid" : "at-large", p.first_four ? "First Four" : ""].filter(Boolean).join(" · ");
     return `<a class="seed-chip" href="#/team/${t.id}" title="${esc(t.name)}: ${esc(tags)}; Predictive ${fmtInt(t.pred.rank)}, Resume ${fmtInt(t.res.rank)}">
       ${logo(t, 26)}<span class="chip-text"><b>${esc(t.short)}${p.auto ? "*" : ""}</b><span class="sub">${esc(tags)} · P ${fmtInt(t.pred.rank)} · R ${fmtInt(t.res.rank)}</span></span></a>`;
   };
@@ -1014,13 +1014,13 @@ function renderBracket() {
     <section class="card seed-lines">
       ${Array.from({ length: 16 }, (_, i) => i + 1).map((s) => `<div class="seed-line">
         <div class="seed-num">${s}</div>
-        <div class="seed-teams">${(lines[s] || []).sort((a, b) => a.proj.order - b.proj.order).map(chip).join("")}</div>
+        <div class="seed-teams">${(lines[s] || []).sort((a, b) => a.proj.order - b.proj.order).map((t) => chip(t)).join("")}</div>
       </div>`).join("")}
     </section>
     <section class="card">
       <h3>Bubble</h3>
       <p class="desc">The last four at-large teams in, and the first eight teams out.</p>
-      <div class="seed-teams">${bubble.map((t) => chip({ ...t, proj: { ...t.proj, auto: false } })).join("") || '<span class="muted">None</span>'}</div>
+      <div class="seed-teams">${bubble.map((t) => chip(t, t.proj.bubble)).join("") || '<span class="muted">None</span>'}</div>
     </section>`;
 }
 

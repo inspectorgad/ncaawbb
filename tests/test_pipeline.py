@@ -45,6 +45,8 @@ def test_offline_run(fixtures_dir, tmp_path):
     assert {"torvik", "warrennolan_elo", "inhouse", "warrennolan", "warrennolan_polls"} == set(top["sources"])
     assert top["sources"]["warrennolan_polls"]["ap_rank"] == 1
     assert top["record"] == "9-0"
+    assert top["proj"]["seed"] == 1
+    assert sum(1 for t in latest["teams"] if (t["proj"] or {}).get("seed")) == 68
 
     sc = json.loads((paths.site_data / "team" / "south-carolina.json").read_text())
     assert sc["games_played"] == 9 and len(sc["four_factors"]) == 4
