@@ -22,8 +22,9 @@ resume:                # what has the team earned? (no ESPN strength of record f
 
 # Stats averaged across sources. Each input is standardized; "invert"
 # flips a metric whose direction is opposite to the stat. The average is
-# put back on the typical scale of the `scale_from` sources; without
-# scale_from only a rank is shown.
+# put back on the typical scale of the `scale_from` sources (or, on a day
+# none of them has data, of the inputs that do); without scale_from only a
+# rank is shown.
 stats:
   adj_o:
     inputs: [[torvik, adj_o], [inhouse, adj_o]]

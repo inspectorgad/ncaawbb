@@ -186,13 +186,17 @@ const tip = {
 const hasTeamDetails = () => state.meta?.team_details?.status === "ok";
 const hasPlayers = () => state.meta?.players?.status === "ok";
 const hasGames = () => state.meta?.team_details?.predictions?.status === "ok";
+/** Whether any team has this averaged stat today (e.g. none when Torvik was unreachable on the first run). */
+const hasStat = (k) => !!state.latest?.teams.some((t) => t.stats?.[k]?.value != null || t.stats?.[k]?.rank != null);
+
 /** Agreement between rating systems only means something with two or more of them. */
 const multiSource = () => state.latest?.teams.some((t) => (t.pred.n || 0) >= 2);
 const hasProjection = () => state.latest?.teams.some((t) => t.proj?.seed);
 
 /** Hide the tabs whose data the pipeline hasn't produced (yet). */
 function syncTabs() {
-  const show = { bracket: hasProjection(), players: hasPlayers(), games: hasGames() };
+  const show = { bracket: hasProjection(), players: hasPlayers(), games: hasGames(),
+    charts: hasStat("adj_o") && hasStat("adj_d") };
   document.querySelectorAll("#tabs a").forEach((a) => {
     if (a.dataset.view in show) a.hidden = !show[a.dataset.view];
   });
@@ -207,13 +211,13 @@ function renderHeader() {
     dateStyle: "medium", timeStyle: "short" })}`;
   $("#badges").innerHTML = meta.sources.map((s) => {
     const label = SOURCE_LABELS[s.source] || s.source;
-    const detail = s.status === "ok" ? `${s.teams} teams`
+    const detail = s.status === "ok" ? `${s.teams} teams${s.note ? ` (${s.note})` : ""}`
       : s.status === "stale" ? `using data from ${s.data_date}`
       : s.status === "not_current" ? `latest data ${s.data_date}`
       : s.status === "not_configured" ? "add the API key as a GitHub Actions secret"
       : (s.error || "");
     return `<span class="badge" data-status="${s.status}" title="${esc(label)}: ${esc(STATUS_TEXT[s.status])} – ${esc(detail)}">
-      <span class="dot" aria-hidden="true"></span>${esc(label)}<span class="muted">· ${esc(STATUS_TEXT[s.status] || s.status)}</span></span>`;
+      <span class="dot" aria-hidden="true"></span>${esc(label)}<span class="muted">· ${esc(STATUS_TEXT[s.status] || s.status)}${s.note ? " (backup)" : ""}</span></span>`;
   }).join("");
   const counts = {};
   meta.sources.forEach((s) => { counts[s.status] = (counts[s.status] || 0) + 1; });
@@ -260,18 +264,18 @@ const COLUMNS = [
     cell: (t) => t.gap == null ? "–" : t.gap === 0 ? "0"
       : `<span class="${t.gap > 0 ? "gap-up" : "gap-down"}">${Math.abs(t.gap)}</span>`,
     title: "Pred rank − Resume rank. ▲ resume ahead of quality; ▼ quality ahead of resume (under-rewarded)" },
-  { key: "adj_em", label: "AdjEM", get: (t) => t.stats.adj_em?.rank, heat: (t) => t.stats.adj_em?.rank,
+  { key: "adj_em", stat: "adj_em", label: "AdjEM", get: (t) => t.stats.adj_em?.rank, heat: (t) => t.stats.adj_em?.rank,
     cell: (t) => fmt(t.stats.adj_em?.value), title: "Adjusted efficiency margin, averaged across sources" },
-  { key: "adj_o", label: "AdjO", get: (t) => t.stats.adj_o?.rank, heat: (t) => t.stats.adj_o?.rank,
+  { key: "adj_o", stat: "adj_o", label: "AdjO", get: (t) => t.stats.adj_o?.rank, heat: (t) => t.stats.adj_o?.rank,
     cell: (t) => `${fmt(t.stats.adj_o?.value)}<span class="sub">${fmtInt(t.stats.adj_o?.rank)}</span>`,
     title: "Adjusted offense (points per 100 possessions); small number = rank" },
-  { key: "adj_d", label: "AdjD", get: (t) => t.stats.adj_d?.rank, heat: (t) => t.stats.adj_d?.rank,
+  { key: "adj_d", stat: "adj_d", label: "AdjD", get: (t) => t.stats.adj_d?.rank, heat: (t) => t.stats.adj_d?.rank,
     cell: (t) => `${fmt(t.stats.adj_d?.value)}<span class="sub">${fmtInt(t.stats.adj_d?.rank)}</span>`,
     title: "Adjusted defense (points allowed per 100; lower is better); small number = rank" },
-  { key: "tempo", label: "Tempo", get: (t) => t.stats.tempo?.rank,
+  { key: "tempo", stat: "tempo", label: "Tempo", get: (t) => t.stats.tempo?.rank,
     cell: (t) => `${fmt(t.stats.tempo?.value)}<span class="sub">${fmtInt(t.stats.tempo?.rank)}</span>`,
     title: "Possessions per 40 minutes; rank 1 = fastest" },
-  { key: "sos", label: "SOS", get: (t) => t.stats.sos?.rank, heat: (t) => t.stats.sos?.rank,
+  { key: "sos", stat: "sos", label: "SOS", get: (t) => t.stats.sos?.rank, heat: (t) => t.stats.sos?.rank,
     cell: (t) => fmtInt(t.stats.sos?.rank), title: "Strength of schedule rank (1 = toughest), averaged across sources" },
   { key: "spread", label: "Agree", get: (t) => t.spread, show: () => multiSource(),
     cell: (t) => fmt(t.spread, 2), title: "How much the predictive sources disagree (std. dev. of z-scores). Lower = more agreement" },
@@ -327,7 +331,8 @@ function filteredTeams() {
 /** Columns to show: a source column only when some team has data for it (e.g. no AP poll yet). */
 function visibleColumns() {
   return COLUMNS.filter((c) => (c.show ? c.show() : true)
-    && (!c.src || state.latest.teams.some((t) => c.get(t, ui) != null)));
+    && (!c.src || state.latest.teams.some((t) => c.get(t, ui) != null))
+    && (!c.stat || hasStat(c.stat)));
 }
 const colTitle = (c) => (typeof c.title === "function" ? c.title() : c.title || "");
 
@@ -482,11 +487,11 @@ async function renderTeam(id) {
       ${tile("Resume", `${ordinal(t.res.rank)} <span class="tile-move">${moveBadge(t.move?.res, t.move?.since)}</span>`,
         `z ${fmt(t.res.z, 2)} · ${t.res.n} source${t.res.n === 1 ? "" : "s"}${t.move?.since ? ` · vs ${shortDate(t.move.since)}` : ""}`)}
       ${tile("Gap", t.gap == null ? "–" : t.gap === 0 ? "0" : (t.gap > 0 ? "▲ " : "▼ ") + Math.abs(t.gap), gapNote)}
-      ${tile("AdjEM", fmt(st.adj_em?.value), `${ordinal(st.adj_em?.rank)} of ${n}`)}
-      ${tile("AdjO", fmt(st.adj_o?.value), `${ordinal(st.adj_o?.rank)} of ${n}`)}
-      ${tile("AdjD", fmt(st.adj_d?.value), `${ordinal(st.adj_d?.rank)} of ${n} (lower is better)`)}
-      ${tile("Tempo", fmt(st.tempo?.value), `${ordinal(st.tempo?.rank)} fastest`)}
-      ${tile("Schedule", ordinal(st.sos?.rank), "toughest, averaged")}
+      ${hasStat("adj_em") ? tile("AdjEM", fmt(st.adj_em?.value), `${ordinal(st.adj_em?.rank)} of ${n}`) : ""}
+      ${hasStat("adj_o") ? tile("AdjO", fmt(st.adj_o?.value), `${ordinal(st.adj_o?.rank)} of ${n}`) : ""}
+      ${hasStat("adj_d") ? tile("AdjD", fmt(st.adj_d?.value), `${ordinal(st.adj_d?.rank)} of ${n} (lower is better)`) : ""}
+      ${hasStat("tempo") ? tile("Tempo", fmt(st.tempo?.value), `${ordinal(st.tempo?.rank)} fastest`) : ""}
+      ${hasStat("sos") ? tile("Schedule", ordinal(st.sos?.rank), "toughest, averaged") : ""}
     </div>
     <div class="grid2">
       <section class="card">
@@ -591,6 +596,11 @@ function renderTeamDetail(d) {
   const STAT_PCT = new Set(["fg_pct", "two_pct", "three_pct", "ft_pct", "ts_pct"]);
   const val = (pct, key, v) => v == null ? "–" : `${fmt(v, 1)}${pct.has(key) ? "%" : ""}`;
 
+  if (!d.four_factors.some((f) => f.off != null)) {
+    const why = `<p class="empty">No box scores today: BartTorvik's schedule file couldn't be reached, so the game log comes from ESPN's scores, which have none.</p>`;
+    $("#four-factors").innerHTML = why;
+    $("#season-stats").innerHTML = why;
+  } else {
   $("#four-factors").innerHTML = `<table class="plain">
     <thead><tr><th class="l">Factor</th><th>Offense</th><th>Rank</th><th>Defense</th><th>Rank</th></tr></thead>
     <tbody>${d.four_factors.map((f) => `<tr><td class="l">${esc(f.label)}</td>
@@ -605,6 +615,7 @@ function renderTeamDetail(d) {
       <td>${val(STAT_PCT, s.key, s.team)}</td>${rankCell(s.team_rank)}<td>${val(STAT_PCT, s.key, s.opp)}</td>${rankCell(s.opp_rank)}</tr>`).join("")}
     </tbody></table>
     <p class="desc" style="margin-top:8px">${d.games_played ?? "–"} games played, ${d.stat_games ?? "–"} against D1 teams (as of ${esc(d.as_of)}). Computed from the box scores in BartTorvik's schedule file.</p>`;
+  }
 
   const siteText = { H: "vs", A: "@", N: "vs" };
   const siteTitle = { H: "home", A: "away", N: "neutral site" };
@@ -850,6 +861,10 @@ const teamTip = (t, extra = "") => `<b>${esc(t.name)}</b> <span style="opacity:.
 const scatterUi = { highlight: "top25" };
 
 function renderScatter() {
+  if (!(hasStat("adj_o") && hasStat("adj_d"))) {
+    $("#app").innerHTML = `<p class="empty">Offense and defense numbers aren't available today (Torvik couldn't be reached and there's no recent saved copy).</p>`;
+    return;
+  }
   const confs = [...new Set(state.latest.teams.map((t) => t.conf))].sort();
   $("#app").innerHTML = `
     <div class="view-head">
@@ -936,30 +951,37 @@ function projectedField() {
 
 function renderConferences() {
   const { inField } = projectedField();
+  // AdjEM when available; otherwise the Predictive z-score, so the page still works on a day without efficiency data
+  const useEm = hasStat("adj_em");
+  const metric = useEm
+    ? { get: (t) => stat(t, "adj_em"), label: "Avg AdjEM", step: 10, round: 5, digits: 1,
+        desc: "average adjusted efficiency margin (AdjEM)" }
+    : { get: (t) => t.pred.z, label: "Avg Pred z", step: 1, round: 1, digits: 2,
+        desc: "average Predictive z-score (efficiency numbers aren't available today)" };
   const groups = {};
   for (const t of state.latest.teams) (groups[t.conf] ||= []).push(t);
   const confs = Object.entries(groups).map(([name, ts]) => {
-    const em = ts.map((t) => stat(t, "adj_em")).filter((v) => v != null);
+    const em = ts.map(metric.get).filter((v) => v != null);
     return { name, teams: ts.sort((a, b) => a.pred.rank - b.pred.rank), avg: mean(em), med: median(em),
       bids: ts.filter(inField).length, best: ts[0] };
   }).sort((a, b) => b.avg - a.avg);
-  const all = state.latest.teams.map((t) => stat(t, "adj_em")).filter((v) => v != null);
-  const lo = Math.floor(Math.min(...all) / 5) * 5, hi = Math.ceil(Math.max(...all) / 5) * 5;
+  const all = state.latest.teams.map(metric.get).filter((v) => v != null);
+  const lo = Math.floor(Math.min(...all) / metric.round) * metric.round, hi = Math.ceil(Math.max(...all) / metric.round) * metric.round;
 
   $("#app").innerHTML = `
     <div class="view-head">
       <h2 class="view-title">Conferences</h2>
       <div class="help-row">${helpLink(HELP.conferences, "How to read this page")}</div>
-      <p class="desc">Conferences ranked by their teams' average adjusted efficiency margin (AdjEM). Each dot is a team, placed on the same scale for every conference;
+      <p class="desc">Conferences ranked by their teams' ${metric.desc}. Each dot is a team, placed on the same scale for every conference;
       the line marks the conference average. ${hasProjection() ? `"Field" counts teams in <a href="#/bracket">our projected NCAA field</a>.` : ""} Hover a dot for the team; click or tap to open it.
       <span style="white-space:nowrap"><span class="legend-dot" style="background:var(--series-1)"></span>in projected field<span class="legend-dot" style="background:var(--neutral)"></span>other</span></p>
     </div>
     <section class="card conf-card">
-      <div class="conf-row conf-header"><span>#</span><span>Conference</span><span class="num">Avg AdjEM</span><span class="num">Field</span><span class="strip-head" id="strip-axis"></span></div>
+      <div class="conf-row conf-header"><span>#</span><span>Conference</span><span class="num">${metric.label}</span><span class="num">Field</span><span class="strip-head" id="strip-axis"></span></div>
       ${confs.map((c, i) => `<div class="conf-row" data-conf="${esc(c.name)}">
         <span class="rk">${i + 1}</span>
         <span class="conf-name"><b>${esc(c.name)}</b><span class="sub">${c.teams.length} teams · best: ${esc(c.best.short)} (${fmtInt(c.best.pred.rank)})</span></span>
-        <span class="num">${signed(c.avg, 1)}</span>
+        <span class="num">${signed(c.avg, metric.digits)}</span>
         <span class="num">${c.bids || "–"}</span>
         <span class="strip"></span></div>`).join("")}
     </section>`;
@@ -968,12 +990,12 @@ function renderConferences() {
     if (!strips.length) return;
     const W = Math.max(220, strips[0].clientWidth || 400), H = 26, pad = 8;
     const x = (v) => pad + ((v - lo) / (hi - lo)) * (W - 2 * pad);
-    const ticks = []; for (let v = lo; v <= hi; v += 10) ticks.push(v);
+    const ticks = []; for (let v = lo; v <= hi; v += metric.step) ticks.push(v);
     $("#strip-axis").innerHTML = `<svg class="chart" viewBox="0 0 ${W} 18">${ticks.map((v) =>
       `<text x="${x(v)}" y="13" text-anchor="middle">${v > 0 ? "+" : ""}${v}</text>`).join("")}</svg>`;
     strips.forEach((el, i) => {
       const c = confs[i];
-      const pts = c.teams.filter((t) => stat(t, "adj_em") != null).map((t) => ({ t, x: x(stat(t, "adj_em")), y: H / 2 }));
+      const pts = c.teams.filter((t) => metric.get(t) != null).map((t) => ({ t, x: x(metric.get(t)), y: H / 2 }));
       el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}">
         ${ticks.map((v) => `<line class="gridline" x1="${x(v)}" x2="${x(v)}" y1="2" y2="${H - 2}"${v === 0 ? ' style="stroke:var(--border)"' : ""}/>`).join("")}
         <line class="conf-avg" x1="${x(c.avg)}" x2="${x(c.avg)}" y1="3" y2="${H - 3}"/>

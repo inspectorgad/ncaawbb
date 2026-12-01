@@ -14,6 +14,7 @@ Composite rankings for every NCAA Division I women's basketball team (363 in 202
 | NCAA.com women's NET | Resume (0.60) | Skipped until the first NET of the season (usually early December) |
 | Warren Nolan women's NET | Resume (backup for NCAA.com) | Its re-creation of the NET, used until the NCAA's own appears |
 | BartTorvik women's schedule file | In-house rating, team pages, game predictions | CSV with every game's date, site, score and box score; downloaded once per run |
+| ESPN women's scoreboard | Backup for the schedule file | Only when Torvik refuses and there's no saved copy under 3 days old. Scores, sites and dates, but no possessions or box scores (see *Header badges*) |
 | AP & Coaches polls | Display only | From Warren Nolan's polls page |
 | ESPN player statistics | Players tab | JSON, about three pages a day (most minutes first) |
 | Projected NCAA field | Display only | **Our own projection** (`src/ncaawbb/bracket.py`): no free women's bracketology consensus exists |
@@ -309,6 +310,12 @@ The badges under the title show each source's status on the latest run:
 - **Stale** (amber dot): today's download failed, so the last good data (up to 3 days old) is in use.
 - **Failed** (red dot): no usable data.
 - **Not yet this season** (hollow dot): the source still shows last season, e.g. the NCAA's NET before early December.
+- **(backup)** after OK: the source ran on its fallback today. Hover the badge for which one.
+
+**When Torvik is unreachable:** Torvik sometimes refuses GitHub's servers. Its saved data (up to 3 days old) is used first. With nothing saved, the in-house rating and the team pages switch to **ESPN's scoreboard**, which has scores but no possession counts or box scores. On such a day:
+- The in-house rating assumes every game had 70 possessions, so its AdjO, AdjD and AdjEM values run high (the ranks are still sound).
+- Columns that only Torvik provides (Tempo, the Torvik and WAB source columns) are hidden, and predictions use the D1 average tempo.
+- Team pages say there are no box scores in place of the four factors and season stats; the game log, predictions and players still work.
 
 On a phone the badges fold into one summary line; tap it to expand. Tabs whose data the pipeline hasn't produced (for example Players, if ESPN is unreachable) are hidden.
 

@@ -140,6 +140,12 @@ def stat_average(table: pd.DataFrame, spec: dict[str, Any]) -> pd.DataFrame:
             for src, metric, *_ in spec["inputs"]
             if src in spec["scale_from"] and (src, metric) in table.columns
         ]
+        if not cols:  # e.g. Torvik down today: use the scale of the inputs that do have data
+            cols = [
+                table[(src, metric)]
+                for src, metric, *flags in spec["inputs"]
+                if not flags and (src, metric) in table.columns
+            ]
         if cols:
             means = np.mean([c.mean() for c in cols])
             stds = np.mean([c.std(ddof=0) for c in cols])

@@ -658,6 +658,13 @@
 <li><strong>Stale</strong> (amber dot): today's download failed, so the last good data (up to 3 days old) is in use.</li>
 <li><strong>Failed</strong> (red dot): no usable data.</li>
 <li><strong>Not yet this season</strong> (hollow dot): the source still shows last season, e.g. the NCAA's NET before early December.</li>
+<li><strong>(backup)</strong> after OK: the source ran on its fallback today. Hover the badge for which one.</li>
+</ul>
+<p><strong>When Torvik is unreachable:</strong> Torvik sometimes refuses GitHub's servers. Its saved data (up to 3 days old) is used first. With nothing saved, the in-house rating and the team pages switch to <strong>ESPN's scoreboard</strong>, which has scores but no possession counts or box scores. On such a day:</p>
+<ul>
+<li>The in-house rating assumes every game had 70 possessions, so its AdjO, AdjD and AdjEM values run high (the ranks are still sound).</li>
+<li>Columns that only Torvik provides (Tempo, the Torvik and WAB source columns) are hidden, and predictions use the D1 average tempo.</li>
+<li>Team pages say there are no box scores in place of the four factors and season stats; the game log, predictions and players still work.</li>
 </ul>
 <p>On a phone the badges fold into one summary line; tap it to expand. Tabs whose data the pipeline hasn't produced (for example Players, if ESPN is unreachable) are hidden.</p>
 </section>

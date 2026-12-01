@@ -125,3 +125,13 @@ def test_one_predictive_source_works():
     assert (out["pred_n"] == 1).all()
     assert out["pred_rank"].to_dict() == {"b": 1, "d": 2, "a": 3, "c": 4}
     assert out["spread"].fillna(0).eq(0).all()  # one source cannot disagree with itself
+
+
+def test_stat_scale_falls_back_when_scale_source_is_missing():
+    """Torvik down: AdjO still gets values, on the in-house rating's own scale."""
+    long = long_rows({"s2": {"adj_o": [118, 112, 104, 99]}}, ["a", "b", "c", "d"])
+    table = composite.numeric_table(long)
+    spec = {"inputs": [["s1", "adj_o"], ["s2", "adj_o"]], "scale_from": ["s1"], "best": "high"}
+    out = composite.stat_average(table, spec)
+    assert out["value"].notna().all() and out["value"].mean() == pytest.approx(108.25)
+    assert out.loc["a", "rank"] == 1

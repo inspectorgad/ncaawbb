@@ -198,3 +198,61 @@ def test_fixture_lookup_keeps_similar_source_names_apart(fixtures_dir):
     assert pipeline.find_fixture(fixtures_dir, "warrennolan").name.startswith("warrennolan_2027")
     assert pipeline.find_fixture(fixtures_dir, "warrennolan_elo").name.startswith("warrennolan_elo")
     assert pipeline.find_fixture(fixtures_dir, "sked").name.startswith("sked_torvik")
+
+
+def test_first_run_with_torvik_down_uses_the_espn_backup(fixtures_dir, tmp_path, monkeypatch):
+    """The first live run: Torvik refuses everything and nothing is saved yet.
+
+    The in-house rating, team pages, predictions and players must still work
+    from ESPN's scores; only Torvik's own columns (Tempo, box-score stats) are empty.
+    """
+    import gzip
+
+    from ncaawbb import players, schedule
+    from ncaawbb.crosswalk import Crosswalk
+    from ncaawbb.sources import REGISTRY
+
+    cw = Crosswalk.load()
+    espn_id = dict(zip(cw.teams["team_id"], cw.teams["espn_id"]))
+    torvik_games = schedule.parse(gzip.decompress((fixtures_dir / "sked_torvik_2027.csv.gz").read_bytes()))
+    names = pd.Series(sorted({g["team1"] for g in torvik_games} | {g["team2"] for g in torvik_games}))
+    tid = dict(zip(names, cw.resolve("torvik", names).team_ids))
+    to_espn = lambda name: espn_id.get(tid.get(name), f"x{abs(hash(name)) % 10**6}")  # noqa: E731
+    events = {}
+    for i, g in enumerate(torvik_games):
+        events[str(i)] = {
+            "id": str(i), "date": f"{g['date']}T17:00Z", "neutral": g["neutral"], "conf": g["conf"],
+            "state": "post" if g["played"] else "pre", "completed": g["played"],
+            "teams": [{"side": "home", "id": to_espn(g["team2"]), "name": g["team2"], "score": g["pts2"]},
+                      {"side": "away", "id": to_espn(g["team1"]), "name": g["team1"], "score": g["pts1"]}],
+        }
+    espn_raw = json.dumps({"source": "espn", "season": 2027, "events": events}).encode()
+
+    def refuse(*a, **k):
+        raise FetchError("403 Client Error: Forbidden")
+
+    pages = {name: (fixtures_dir / f).read_bytes() for name, f in {
+        "warrennolan": "warrennolan_2027_net.html.gz", "warrennolan_elo": "warrennolan_elo_2027.html.gz",
+        "ncaa_net": "ncaa_net.html.gz", "warrennolan_polls": "warrennolan_polls_2027.html.gz"}.items()}
+    for name, raw in pages.items():
+        monkeypatch.setattr(REGISTRY[name], "fetch", lambda self, session=None, raw=raw: gzip.decompress(raw))
+    monkeypatch.setattr(REGISTRY["torvik"], "fetch", refuse)
+    monkeypatch.setattr(schedule, "fetch_raw", refuse)
+    monkeypatch.setattr(schedule, "fetch_espn", lambda *a, **k: espn_raw)
+    monkeypatch.setattr(players, "fetch", lambda season, session=None: players.parse(
+        gzip.decompress((fixtures_dir / "espn_players_2027.json.gz").read_bytes())))
+
+    paths = make_paths(tmp_path)
+    table, statuses = pipeline.run(paths=paths, today=TODAY)
+    status = {s.source: s for s in statuses}
+    assert status["torvik"].status == "failed"
+    assert status["inhouse"].status == "ok" and "ESPN" in status["inhouse"].note
+    assert (table["pred_n"] == 2).all()                       # ELO + in-house
+    assert table["adj_o"].notna().all() and table["sos_rank"].notna().all()  # from the in-house rating
+    assert table["tempo"].isna().all()                        # Torvik only
+    meta = json.loads((paths.site_data / "meta.json").read_text())
+    assert meta["team_details"]["schedule"] == "espn backup"
+    assert meta["team_details"]["predictions"]["status"] == "ok"
+    assert meta["players"]["status"] == "ok"
+    sc = json.loads((paths.site_data / "team" / "south-carolina.json").read_text())
+    assert sc["games_played"] == 9 and sc["stat_games"] == 0 and sc["games"][0]["result"] == "W"

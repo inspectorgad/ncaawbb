@@ -1,7 +1,9 @@
 """In-house rating: opponent- and site-adjusted scoring, fit to this season's games.
 
 Built from BartTorvik's women's schedule file (see ncaawbb.schedule), using
-every completed game between two D1 teams. For each game, each team's points
+every completed game between two D1 teams. When Torvik is unreachable and no
+recent copy is saved, ESPN's scores are used instead; they have no
+possession counts, so every game is taken to have schedule.ASSUMED_POSS. For each game, each team's points
 per 100 possessions is modelled as
 
     points per 100 = average + offense(team) + defense(opponent) +/- home/2
@@ -105,18 +107,19 @@ class Inhouse(Source):
     raw_extension = "csv"
     fixture_name = "sked"  # tests/fixtures/sked_torvik_<season>.csv.gz
 
-    @property
-    def url(self) -> str:
-        return self.url_template.format(season=self.season)
-
     def fetch(self, session: requests.Session | None = None) -> bytes:
-        return schedule.fetch_raw(self.url, session)  # shared with the team pages
+        # shared with the team pages; falls back to Torvik's saved copy, then ESPN's scores
+        raw, status = schedule.get_raw(self.url_template, self.season, session)
+        self.note = None if status == "ok" else (
+            "ESPN scores (Torvik unreachable; pace assumed)" if status == "espn backup"
+            else f"Torvik's schedule from {status[7:-1]}" if status.startswith("stale") else status)
+        return raw
 
     @staticmethod
     def parse(raw: bytes) -> pd.DataFrame:
-        return fit(schedule.parse(raw))
+        return fit(schedule.parse_any(raw))
 
     @staticmethod
     def data_through(raw: bytes, today: dt.date) -> dt.date | None:
-        dates = [g["date"] for g in schedule.parse(raw) if g["played"]]
+        dates = [g["date"] for g in schedule.parse_any(raw) if g["played"]]
         return dt.date.fromisoformat(max(dates)) if dates else None
