@@ -43,6 +43,7 @@ TEMPLATE = """<!doctype html>
       <div class="top-row">
         <h1><a href="./">D1 Women's Composite Rankings</a></h1>
         <span class="updated">Dashboard guide</span>
+        <a class="site-switch" href="https://inspectorgad.github.io/ncaambb/" title="The men's dashboard">Men's</a>
       </div>
     </div>
   </header>
