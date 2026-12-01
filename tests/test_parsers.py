@@ -129,6 +129,8 @@ def test_schedule_parse(raw):
     assert g["box"]["team2"]["pts"] == 63 and g["box"]["team1"]["fga"] == 57
     assert any(g["neutral"] for g in games) and any(g["conf"] for g in games)
     assert all(g["box"] for g in played)
+    assert len({g["id"] for g in games}) == len(games)  # ids are unique
+    assert g["id"] == "LindenwoodColorado St.11-2"
     non_d1 = next(g for g in games if g["team1"] == "Hannibal-La Grange")
     assert not non_d1["d1_1"] and non_d1["d1_2"]
 

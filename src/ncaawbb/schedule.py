@@ -30,11 +30,12 @@ log = logging.getLogger("ncaawbb")
 URL = "https://barttorvik.com/ncaaw/{season}_super_sked.csv"
 CACHE_NAME = "schedule_torvik.csv"
 
-# Column positions, checked against known games (2026-27 file).
+# Column positions, checked against known games (2026-27 file). Column 0 is
+# team1 + team2 + date (e.g. "LindenwoodColorado St.11-2"): unique per game.
 COL = {
     "date": 1, "conf_text": 2, "matchup": 3, "conf_flag": 6, "neutral": 7,
     "team1": 8, "team2": 14, "played": 23, "poss": 25, "pts1": 27, "pts2": 28,
-    "id": 42, "rank1": 46, "rank2": 47, "box": 50,
+    "id": 0, "rank1": 46, "rank2": 47, "box": 50,
 }
 # Box score list: [date, minutes, team1, team2, <15 team1 stats>, <15 team2 stats>, possessions, ...]
 BOX_STATS = ["fgm", "fga", "tpm", "tpa", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf", "pts"]

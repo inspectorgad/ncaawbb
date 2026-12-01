@@ -22,7 +22,7 @@ from typing import Any
 import pandas as pd
 import requests
 
-from . import schedule
+from . import predictions, schedule
 
 log = logging.getLogger("ncaawbb")
 
@@ -195,16 +195,35 @@ def run(
     fixtures: Path | None = None,
     url: str = schedule.URL,
     max_days: int = 3,
+    table: pd.DataFrame | None = None,
+    now: dt.datetime | None = None,
+    prediction_settings: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build and write the per-team files; returns a status dict for meta.json."""
+    """Build and write the per-team files; returns a status dict for meta.json.
+
+    With the composite `table`, also runs the game predictions (games.json);
+    their status is returned under "predictions".
+    """
+    pred_status: dict[str, Any] = {"status": "not_run"}
     try:
         raw_games, sched_status = schedule.load(season, today, cache_dir, session, fixtures, max_days, url)
         games = schedule.resolve(raw_games, crosswalk)
-        details = build(games, crosswalk.teams)
+        team_preds = None
+        if table is not None:
+            try:
+                pred_status, team_preds = predictions.run(
+                    season, today, now or dt.datetime.now(dt.timezone.utc), games, table,
+                    site_data=out_dir.parent, settings=prediction_settings,
+                )
+            except Exception as exc:  # predictions are extras too
+                log.error("predictions failed: %s: %s", type(exc).__name__, exc)
+                pred_status = {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}
+        details = build(games, crosswalk.teams, team_preds)
         write(details, out_dir, today.isoformat())
         n_games = sum(1 for g in games if g["status"] == "final")
         log.info("team details: %d teams, %d final games (%s)", len(details), n_games, sched_status)
-        return {"status": "ok", "teams": len(details), "final_games": n_games, "schedule": sched_status}
+        return {"status": "ok", "teams": len(details), "final_games": n_games, "schedule": sched_status,
+                "predictions": pred_status}
     except Exception as exc:  # never fail the daily run over extras
         log.error("team details failed: %s: %s", type(exc).__name__, exc)
-        return {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}
+        return {"status": "failed", "error": f"{type(exc).__name__}: {exc}", "predictions": pred_status}

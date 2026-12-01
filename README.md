@@ -4,7 +4,7 @@ Composite rankings for every NCAA Division I women's basketball team (363 in 202
 
 **Live site:** https://inspectorgad.github.io/ncaawbb/
 
-**Status:** in development (Phase 5: projected bracket).
+**Status:** in development (Phase 6: game predictions).
 
 | Source | Feeds | Notes |
 |---|---|---|

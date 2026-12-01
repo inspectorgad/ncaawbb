@@ -173,10 +173,15 @@ def run(
     if long.empty:
         raise RuntimeError("no usable sources")
     table = composite.build(long, weights)
+    if now is None:
+        now = dt.datetime.now(dt.timezone.utc)
+        if today != today_eastern():  # a run for another date (--date, fixtures): 6 AM ET that day
+            now = dt.datetime.combine(today, dt.time(6), EASTERN).astimezone(dt.timezone.utc)
     sched_url = cfg["sources"].get("inhouse", {}).get("url", schedule.URL)
     details = team_details.run(
         cfg["season"], today, crosswalk, out_dir=paths.site_data / "team", cache_dir=paths.cache,
         fixtures=fixtures, url=sched_url, max_days=int(cfg.get("stale_max_days", 3)),
+        table=table, now=now, prediction_settings=weights.get("predictions"),
     )
     meta = {
         "as_of": today.isoformat(),

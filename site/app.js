@@ -1221,13 +1221,13 @@ function gameCard(g) {
   const res = pickResult(g);
   const when = g.status === "final" ? "Final"
     : g.status === "in_progress" ? "Live" : g.status === "postponed" ? "Postponed"
-    : g.tbd ? "Time TBD" : gameTime(g);
+    : g.tbd ? "Time TBD" : (gameTime(g) || "Scheduled");
   const tags = [g.neutral ? "Neutral site" : "", g.conf ? "Conference" : "", g.note || ""].filter(Boolean).join(" · ");
-  const verdict = res == null ? (g.pred ? "" : `<span class="muted" title="Predicted only before tip-off, from the day tracking started">No prediction</span>`)
+  const verdict = res == null ? (g.pred ? "" : `<span class="muted" title="Predicted only before game day, from the day tracking started">No prediction</span>`)
     : `<span class="g-verdict ${res ? "ok" : "miss"}">${res ? "✓ Pick right" : "✗ Pick wrong"}</span>`;
   return `<article class="g-card${g.score ? " done" : ""}">
     <header><span class="g-when">${esc(when)}</span><span class="g-tags">${esc(tags)}</span>${verdict}</header>
-    <div class="g-cols"><span></span><span title="Chance to win: the share of games a team with this predicted margin wins, given that real margins typically miss by about 11 points">Win %</span><span>Pred</span><span>${g.score ? "Final" : ""}</span></div>
+    <div class="g-cols"><span></span><span title="Chance to win: the share of games a team with this predicted margin wins, given that real margins typically miss by about ${fmt(state.games?.model?.margin_sd ?? 12, 0)} points">Win %</span><span>Pred</span><span>${g.score ? "Final" : ""}</span></div>
     ${gameSide(g, "away")}
     ${gameSide(g, "home")}
   </article>`;
@@ -1288,8 +1288,8 @@ async function renderGames(day) {
       <h2 class="view-title">Games</h2>
       <div class="help-row">${helpLink(HELP.games, "How games are predicted")}</div>
       <p class="desc">Every D1 game's predicted winner, <b>win %</b> and <b>score</b>, from the composite's offense, defense and tempo
-      (home court worth ${fmt(m.home_court, 1)} points). Predictions update each morning until tip-off, then lock;
-      the record below only counts locked predictions.</p>
+      (home court worth ${fmt(m.home_court, 1)} points). Predictions update each morning and lock on game day
+      (the schedule has dates but no tip-off times); the record below only counts locked predictions.</p>
     </div>
     ${recordTiles(doc.record)}
     ${calibrationTable(doc.record)}
@@ -1305,7 +1305,7 @@ async function renderGames(day) {
       <span class="count" id="g-count"></span>
     </div>
     <div class="g-grid" id="g-grid"></div>
-    <p class="legend-note">Times are in your time zone; days follow US Eastern time. Ranks are the composite Predictive rank.
+    <p class="legend-note">Days follow US Eastern time. Ranks are the composite Predictive rank.
     Games against non-D1 teams aren't predicted. Source: BartTorvik's schedule and scores (dates only, no tip-off times).</p>`;
 
   const draw = () => {
