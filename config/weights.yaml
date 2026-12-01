@@ -1,0 +1,54 @@
+# Composite settings. Edit weights freely; they are rescaled to sum to 1
+# over whichever inputs a team actually has.
+#
+# Each input:
+#   sources: list of sources; the first one with data for a team is used
+#   metric:  metric name from the parsers (see src/ncaawbb/sources)
+#   kind:    value (a rating; standardized to z-scores) or rank (1 = best)
+#   weight:  relative weight
+
+# Drop each team's highest and lowest input when it has at least this many.
+# With three predictive inputs no trimming happens.
+trim_min_inputs: 4
+
+predictive:            # how good is the team?
+  - {sources: [torvik],          metric: rating, kind: value, weight: 0.50}
+  - {sources: [warrennolan_elo], metric: elo,    kind: value, weight: 0.30}
+  - {sources: [inhouse],         metric: rating, kind: value, weight: 0.20}
+
+resume:                # what has the team earned? (no ESPN strength of record for women)
+  - {sources: [ncaa_net, warrennolan], metric: net_rank, kind: rank,  weight: 0.60}
+  - {sources: [torvik],                metric: wab,      kind: value, weight: 0.40}
+
+# Stats averaged across sources. Each input is standardized; "invert"
+# flips a metric whose direction is opposite to the stat. The average is
+# put back on the typical scale of the `scale_from` sources; without
+# scale_from only a rank is shown.
+stats:
+  adj_o:
+    inputs: [[torvik, adj_o], [inhouse, adj_o]]
+    scale_from: [torvik]
+    best: high
+  adj_d:
+    inputs: [[torvik, adj_d], [inhouse, adj_d]]
+    scale_from: [torvik]
+    best: low
+  tempo:
+    inputs: [[torvik, tempo]]
+    scale_from: [torvik]
+    best: high          # rank 1 = fastest
+  sos:
+    inputs: [[torvik, sos], [inhouse, sos]]
+    best: high          # rank 1 = toughest schedule
+
+# Game predictions (Games tab). Points come from the composite offense,
+# defense and tempo above. The predicted gap between the teams is stretched
+# by margin_scale (ratings under-state women's margins early in the season),
+# then the home team gets +home_court/2 and the away team -home_court/2 (not
+# at neutral sites). Win % = Phi(margin / margin_sd).
+# Estimated on 2026-12-01 from 1,310 completed D1 games with
+# `python -m ncaawbb.tools.calibrate`; re-run it during the season.
+predictions:
+  home_court: 2.6     # points
+  margin_sd: 12.0     # typical miss on the final margin, in points
+  margin_scale: 1.5

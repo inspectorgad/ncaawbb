@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Guide</title>
+  <meta name="description" content="What every column, card and badge on the D1 Women's Composite Rankings dashboard means.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23c2417a'/><path d='M2 16h28M16 2v28M6 6c6 6 6 14 0 20M26 6c-6 6-6 14 0 20' stroke='%23111' stroke-width='2' fill='none'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <!-- Generated from README.md by `python -m ncaawbb.tools.build_guide`. Edit the README, not this file. -->
+  <header class="top">
+    <div class="wrap">
+      <div class="top-row">
+        <h1><a href="./">D1 Women's Composite Rankings</a></h1>
+        <span class="updated">Dashboard guide</span>
+        <a class="site-switch" href="https://inspectorgad.github.io/ncaambb/" title="The men's dashboard">Men's</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap guide">
+    <a class="back" href="./">← Back to rankings</a>
+    <nav class="guide-nav" aria-label="Sections">
+      <a href="#rankings-table">Rankings table</a>
+      <a href="#story-cards-and-trends">Story cards and trends</a>
+      <a href="#team-page">Team page</a>
+      <a href="#offense-vs-defense">Offense vs Defense</a>
+      <a href="#conferences">Conferences</a>
+      <a href="#bracket">Bracket</a>
+      <a href="#players">Players</a>
+      <a href="#games">Games</a>
+      <a href="#header-badges">Header badges</a>
+    </nav>
+<section class="card guide-card" id="rankings-table">
+<h2>Rankings table</h2>
+<p>Use the <strong>Predictive / Resume</strong> toggle to choose which composite the <strong>#</strong> column and default sort follow. Click any heading to sort, and click again to reverse. Hover over a heading for a short reminder of its meaning.</p>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Column</th>
+<th>What it means</th>
+<th>Better is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>#</strong></td>
+<td>Rank in the selected composite (Predictive or Resume).</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td><strong>±</strong></td>
+<td>Rank change since the previous daily update, for the selected composite (see <em>Story cards and trends</em>).</td>
+<td>▲</td>
+</tr>
+<tr>
+<td><strong>Team</strong></td>
+<td>School name, with its conference in grey. Click it to open the team page.</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>W-L</strong></td>
+<td>Wins and losses so far. Sorting uses win percentage, adjusted slightly so a 1-0 team doesn't outrank a 10-1 team.</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>Pred</strong></td>
+<td><strong>Predictive composite rank:</strong> how good the team is, i.e. who would win on a neutral floor. It blends Torvik (weight 50%), Warren Nolan's ELO (30%) and our in-house rating (20%).</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td><strong>Resume</strong></td>
+<td><strong>Resume composite rank:</strong> what the team has <em>earned</em> with its results, the way the selection committee thinks. It blends NET (60%) and Torvik wins above bubble (40%). ESPN's strength of record isn't offered for women. Until the NCAA publishes its NET (early December), Warren Nolan's version of the NET is used.</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td><strong>Gap</strong></td>
+<td>Pred rank minus Resume rank, showing where quality and results disagree. <strong>▲</strong> means the results look better than the quality ("lucky" or a soft schedule). <strong>▼</strong> means the team is better than its results ("unlucky" or a tough schedule). For example, a team 2nd in Pred and 109th in Resume shows ▼107.</td>
+<td>Near 0 = consistent</td>
+</tr>
+<tr>
+<td><strong>AdjEM</strong></td>
+<td><strong>Adjusted efficiency margin:</strong> points per 100 possessions the team outscores an average D1 opponent by, adjusted for opponent strength and game location. It is AdjO minus AdjD, and the best one-number summary of team strength. Averaged from Torvik and the in-house rating.</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td><strong>AdjO</strong></td>
+<td><strong>Adjusted offense:</strong> points scored per 100 possessions against an average D1 defense. The small grey number is its rank.</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td><strong>AdjD</strong></td>
+<td><strong>Adjusted defense:</strong> points <em>allowed</em> per 100 possessions against an average D1 offense. The small grey number is its rank.</td>
+<td><strong>Lower</strong></td>
+</tr>
+<tr>
+<td><strong>Tempo</strong></td>
+<td>Possessions per 40 minutes, i.e. how fast the team plays. A style measure, not good or bad (rank 1 = fastest).</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>SOS</strong></td>
+<td><strong>Strength of schedule</strong> rank, averaged from Torvik and the in-house rating (the average rating of D1 opponents played). 1 = toughest schedule played so far.</td>
+<td>Lower = tougher</td>
+</tr>
+<tr>
+<td><strong>Trend</strong></td>
+<td>A small line of the team's Predictive rank over the last two weeks (see <em>Story cards and trends</em>).</td>
+<td>Rising</td>
+</tr>
+<tr>
+<td><strong>Agree</strong></td>
+<td>How much the three predictive systems <strong>disagree</strong> about the team: the spread of their ratings, in standard deviations. Below about 0.15 means they broadly agree; around 0.30 or more means they see the team quite differently, so treat its rank with more caution. Warren Nolan's ELO uses only wins and losses, so it disagrees most with teams whose margins are unusually big or small.</td>
+<td>Lower = more agreement</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>Today's story</strong> cards above the table, and the <strong>±</strong> and <strong>Trend</strong> columns, are explained in detail under <em>Story cards and trends</em> below.</p>
+<p><strong>Source columns:</strong> tick this checkbox to show each site's own number next to the composites.</p>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Column</th>
+<th>Source</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Torvik</strong></td>
+<td>BartTorvik</td>
+<td>Torvik's overall rank</td>
+</tr>
+<tr>
+<td><strong>ELO</strong></td>
+<td>Warren Nolan</td>
+<td>Chess-style ELO rank, built from wins and losses only (margins don't count)</td>
+</tr>
+<tr>
+<td><strong>In-house</strong></td>
+<td>Our own rating</td>
+<td>Rank by our opponent- and site-adjusted scoring margin (see <em>Composite</em> below)</td>
+</tr>
+<tr>
+<td><strong>NET</strong></td>
+<td>NCAA (Warren Nolan's version until then)</td>
+<td>The ranking the selection committee uses. Until the NCAA publishes its own each season (early December), Warren Nolan's re-creation is shown.</td>
+</tr>
+<tr>
+<td><strong>WAB</strong></td>
+<td>Torvik</td>
+<td><strong>Wins above bubble:</strong> wins compared with what a bubble-level tournament team would have against the same schedule (+2.0 = two wins better)</td>
+</tr>
+<tr>
+<td><strong>AP</strong></td>
+<td>AP Top 25 (via Warren Nolan)</td>
+<td>Media poll rank. Blank = unranked. Display only, not in either composite.</td>
+</tr>
+<tr>
+<td><strong>Coaches</strong></td>
+<td>Coaches Poll (via Warren Nolan)</td>
+<td>Coaches' poll rank. Blank = unranked. Display only.</td>
+</tr>
+<tr>
+<td><strong>Seed</strong></td>
+<td>Our projection</td>
+<td>Our projected NCAA tournament seed (* = automatic bid). Blank = not in our projected field. Display only; see <em>Bracket</em>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A source column appears only when that source has data (for example, Coaches stays hidden until the poll is listed).</p>
+<p><strong>Divider lines:</strong> when the table is sorted by rank, lines mark the <strong>Top 25</strong> and <strong>Top 50</strong>, and the top-25 rank numbers are highlighted. Team logos come from ESPN.</p>
+<p><strong>Shading:</strong> a blue tint marks the <strong>top half of D1</strong> in that column; the darker the tint, the closer to #1. The bottom half is unshaded so strong teams stand out. Tempo and Agree are never shaded because neither is a good-or-bad measure.</p>
+<p><strong>Early season:</strong> Resume and Gap swing a lot while teams have played only a handful of games. Pred is more stable, because Torvik carries over preseason expectations and the in-house rating starts each team at its conference's average.</p>
+<p><strong>Composite:</strong> each input is turned into a z-score across D1 (rank-only inputs such as NET via their percentile), then each team's z-scores are averaged with the weights above, rescaled over the inputs it has. With four or more inputs the highest and lowest would be dropped first; with three, nothing is dropped. Weights live in <code>config/weights.yaml</code>.</p>
+<p><strong>The in-house rating:</strong> only two free women's predictive ratings could be found, and a composite needs at least three inputs, so we built one. It fits every completed D1-vs-D1 game: each team's points per 100 possessions = D1 average + its offense + the opponent's defense ± half the home-court edge. Each team starts at its conference's average and moves away as its games build up (ridge regression). It has the lowest weight and is never used alone. Its ranks track Torvik's closely (rank correlation 0.97 on Dec 1, 2026).</p>
+</section>
+<section class="card guide-card" id="story-cards-and-trends">
+<h2>Story cards and trends</h2>
+<p><strong>Today's story cards</strong> sit above the rankings table and pick out what's notable today, so you don't have to scan 363 rows. Each row shows the team's logo and name, its current Predictive rank in grey (e.g. #53), and the card's key number on the right. Click a team to open its page.</p>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Card</th>
+<th>What it shows</th>
+<th>How teams are picked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rising</strong></td>
+<td>Teams climbing fastest</td>
+<td>Biggest Predictive rank gains since the previous daily update (▲7 = up seven places), among teams in the top 100. The cutoff keeps a jump from #300 to #250 off the card.</td>
+</tr>
+<tr>
+<td><strong>Falling</strong></td>
+<td>Teams dropping fastest</td>
+<td>Biggest Predictive drops since the previous update (▼12), among teams that were in the top 100</td>
+</tr>
+<tr>
+<td><strong>Under-rewarded</strong></td>
+<td>Good teams whose results haven't caught up</td>
+<td>Top-50 Predictive teams with the largest gap between quality and resume. "▼122" means the Resume rank is 122 places worse than the Predictive rank, often from a tough early schedule or close losses. Their resume will likely improve if they keep playing this well.</td>
+</tr>
+<tr>
+<td><strong>Systems disagree</strong></td>
+<td>Teams the rating systems can't agree on</td>
+<td>Top-50 teams with the biggest spread between Torvik, Warren Nolan's ELO and the in-house rating. "Spread 0.65" is high; under about 0.15 means near-consensus. Treat these teams' ranks with the most caution.</td>
+</tr>
+<tr>
+<td><strong>Projected field</strong></td>
+<td>Movement in and out of our projected NCAA field</td>
+<td>Teams that joined (+ in) or dropped out of (− out) our projected field (see <em>Bracket</em>) since the previous update</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>When they fill in:</strong></p>
+<ul>
+<li><strong>Under-rewarded</strong> and <strong>Systems disagree</strong> use only today's data, so they always show.</li>
+<li><strong>Rising</strong>, <strong>Falling</strong> and <strong>Projected field</strong> compare against the previous daily update. They fill in once a normal day's games have been played between two updates.</li>
+<li>An empty card says when it will fill in.</li>
+</ul>
+<p><strong>The ± column</strong> is the rank change since the previous daily update, for whichever composite the Predictive/Resume toggle shows:</p>
+<ul>
+<li><strong>▲3</strong> means up three places; <strong>▼2</strong> means down two; <strong>0</strong> means no change.</li>
+<li><strong>–</strong> means there's no earlier update to compare with, for example a team missing from the previous day's data.</li>
+<li>Click the heading to sort, and the biggest risers go to the top.</li>
+</ul>
+<p><strong>The Trend column</strong> is a small line chart of each team's <strong>Predictive rank over the last two weeks</strong>:</p>
+<ul>
+<li><strong>Up means better.</strong> Rank 1 sits at the top, so a line climbing to the right means the team is improving.</li>
+<li><strong>The dot is today</strong>, at the right end.</li>
+<li><strong>Hover over the line</strong> to see the exact rank on each date.</li>
+<li><strong>Small wiggles are flattened:</strong> every line is drawn on at least a 5-place scale, so a team moving between #3 and #4 doesn't look like it's swinging wildly.</li>
+<li><strong>Sorting</strong> by Trend orders teams by their 7-day change.</li>
+<li><strong>When it shows:</strong> it needs three daily updates of history and shows "–" until then. After that it grows by one point a day, up to two weeks.</li>
+</ul>
+<p><strong>Reading the ± and Trend columns together:</strong> ± is today's move, and Trend shows whether it's part of a pattern. A ▲5 on a steadily rising line means something different from a ▲5 on a line that's been bouncing up and down. A team page's <em>Rank over the season</em> chart shows the full history at a larger size.</p>
+</section>
+<section class="card guide-card" id="team-page">
+<h2>Team page</h2>
+<p>Click any team name to open its page.</p>
+<p><strong>Site header:</strong> the <strong>Men's</strong> link (top right) opens the men's dashboard; ◐ switches light and dark mode.</p>
+<p><strong>Header:</strong> a band in the school's colors with its logo, AP rank (if ranked), mascot (from the men's list, so a few schools' women's nicknames may differ), conference and record, plus a <strong>Last 5</strong> strip of recent results (W/L; hover a box for the date, score and opponent). <strong>← All teams</strong> returns to the table with your sort and filters kept.</p>
+<p><strong>Summary tiles:</strong></p>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Tile</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Predictive</strong></td>
+<td>Composite quality rank with its change since the previous update (▲/▼), its z-score and how many sources fed it</td>
+</tr>
+<tr>
+<td><strong>Resume</strong></td>
+<td>Composite results rank, with z-score and source count (NET and WAB)</td>
+</tr>
+<tr>
+<td><strong>Gap</strong></td>
+<td>Predictive rank minus Resume rank. ▼ under-rewarded so far, ▲ results flattering the team.</td>
+</tr>
+<tr>
+<td><strong>AdjEM / AdjO / AdjD</strong></td>
+<td>Cross-source efficiency numbers and their D1 rank (AdjD: lower is better)</td>
+</tr>
+<tr>
+<td><strong>Tempo</strong></td>
+<td>Possessions per 40 minutes, ranked from fastest</td>
+</tr>
+<tr>
+<td><strong>Schedule</strong></td>
+<td>Strength-of-schedule rank, averaged across sources (1 = toughest)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>About z-scores:</strong> a z-score is how many standard deviations a team sits above the D1 average. 0 is an average D1 team, +1 is roughly top 15%, +2 roughly top 2–3% (about the top 10 teams), and +2.5 is elite.</p>
+<p><strong>Source agreement (dot chart):</strong> each system's opinion of the team on one shared z-score scale.</p>
+<ul>
+<li><strong>Blue dots (Predictive):</strong> Torvik, Warren Nolan ELO and the in-house rating.</li>
+<li><strong>Orange dots (Resume):</strong> NET and Torvik WAB.</li>
+<li><strong>Dashed line:</strong> the composite score for that group.</li>
+<li><strong>How to read it:</strong> dots bunched together mean the systems agree. A dot far from the others means that system sees the team differently; hover over it for the system's own number and rank.</li>
+</ul>
+<p><strong>Rank over the season (line chart):</strong> Predictive rank (blue) and Resume rank (orange) day by day. Rank 1 is at the top, so a rising line means improvement. Hover for a given day's ranks. It needs at least two days of history before it draws.</p>
+<p><strong>Four factors (table):</strong> the four stats that best explain winning, for offense (this team) and defense (what opponents do against it), each with its D1 rank (1 = best). Computed from games against D1 opponents only.</p>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Factor</th>
+<th>Meaning</th>
+<th>Better offense</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effective FG %</strong></td>
+<td>Field-goal % with 3-pointers counted 1.5×, since they're worth more</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td><strong>Turnover %</strong></td>
+<td>Turnovers per 100 possessions</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td><strong>Offensive rebound %</strong></td>
+<td>Share of the team's missed shots it rebounds</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td><strong>Free throw rate</strong></td>
+<td>Free-throw attempts per 100 field-goal attempts</td>
+<td>Higher</td>
+</tr>
+</tbody>
+</table></div>
+<p>For defense, each is reversed: a low opponent eFG%, a high opponent turnover % and so on rank best.</p>
+<p><strong>Game log (table):</strong> every game so far with the result and score, plus the rest of the schedule. The schedule file has dates but no tip-off times. <strong>Pred</strong> is our win chance and predicted score for that game, locked on game day, with ✓ or ✗ once it's played (see <a href="#games">Games</a>). "vs" is a home game, "@" an away game, and "(N)" a neutral site; "conf" marks a conference game. The grey number is the opponent's Predictive rank, and opponents link to their own pages.</p>
+<p><strong>Season stats (table):</strong> points, shooting percentages (FG, 2-point, 3-point, free throw, true shooting), 3-point attempts, rebounds, offensive rebounds, assists, turnovers, steals and blocks. Values are per game except percentages, from games against D1 opponents. Each has a D1 rank for the team and for its <strong>opponents</strong> (what teams have done against it), where a low opponent figure ranks well.</p>
+<p>The four factors, game log and season stats are computed from the box scores in BartTorvik's women's schedule file, the same download the in-house rating uses.</p>
+<p><strong>Ratings by source (table):</strong> each system's raw numbers.</p>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rating</strong></td>
+<td>The system's own rating. Torvik and the in-house rating use efficiency margin (points per 100 possessions better than average); Warren Nolan's ELO is a chess-style rating where 1500 is average. The scales differ, which is why the composite converts them to z-scores.</td>
+</tr>
+<tr>
+<td><strong>Rank</strong></td>
+<td>That system's own rank for the team</td>
+</tr>
+<tr>
+<td><strong>Off / Def</strong></td>
+<td>Offensive and defensive efficiency in points per 100 possessions (Def: lower is better). ELO has none.</td>
+</tr>
+<tr>
+<td><strong>Tempo</strong></td>
+<td>Torvik's pace estimate</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Resume (table):</strong></p>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Row</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NET rank</strong></td>
+<td>The ranking the selection committee uses, and whose version it is: the NCAA's own once published (early December), Warren Nolan's re-creation until then</td>
+</tr>
+<tr>
+<td><strong>Torvik wins above bubble</strong></td>
+<td>Wins versus a bubble-level tournament team's expected wins against the same schedule, with its rank</td>
+</tr>
+<tr>
+<td><strong>Torvik projected record</strong></td>
+<td>Torvik's projected final record</td>
+</tr>
+<tr>
+<td><strong>AP poll / Coaches poll</strong></td>
+<td>Poll rank and voting points, or "unranked"</td>
+</tr>
+<tr>
+<td><strong>Our projected seed</strong></td>
+<td>Our projected NCAA tournament seed, whether it's an automatic bid or a First Four spot, or the team's bubble status (see <em>Bracket</em>)</td>
+</tr>
+<tr>
+<td><strong>Quadrant record</strong></td>
+<td>Wins and losses in the NCAA's four quadrants, which weigh each game by opponent quality <em>and</em> where it was played. Q1 is the hardest (e.g. a road game at a top-75 team) and Q4 the easiest. It appears once the NCAA publishes its NET.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="card guide-card" id="offense-vs-defense">
+<h2>Offense vs Defense</h2>
+<p>Every D1 team as a point: <strong>adjusted offense</strong> across (further right = scores more per 100 possessions) and <strong>adjusted defense</strong> up (higher = allows fewer points). The values are averaged from Torvik and the in-house rating.</p>
+<ul>
+<li><strong>Quadrants:</strong> the solid lines are the D1 averages. Top-right teams are above average at both ends ("Strong both ends"), top-left are defense-first, bottom-right are offense-first, and bottom-left are below average at both.</li>
+<li><strong>Dashed diagonals</strong> connect teams with the same efficiency margin (EM = offense − defense). Moving toward the top-right corner crosses into higher margins.</li>
+<li><strong>Highlight</strong> picks which teams show as logos: the Predictive top 25, the top 50, or one conference. Everyone else is a grey dot.</li>
+<li>Hover over a team for its record, ranks and efficiency numbers; click or tap to open its page.</li>
+</ul>
+</section>
+<section class="card guide-card" id="conferences">
+<h2>Conferences</h2>
+<p>Conferences ranked by their teams' <strong>average AdjEM</strong>.</p>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Avg AdjEM</strong></td>
+<td>Average adjusted efficiency margin of the conference's teams</td>
+</tr>
+<tr>
+<td><strong>Field</strong></td>
+<td>How many of its teams are in our projected NCAA field (see <em>Bracket</em>)</td>
+</tr>
+<tr>
+<td><strong>Strip</strong></td>
+<td>Each dot is one team, on the same scale for every conference. Blue = in our projected field, grey = not. The black line is the conference average.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hover over a dot for the team; click or tap to open its page.</p>
+</section>
+<section class="card guide-card" id="bracket">
+<h2>Bracket</h2>
+<p><strong>Our own projection</strong> of the 68-team NCAA tournament field, laid out by seed line 1–16. It is not a consensus of bracketologists: the men's site uses the Bracket Matrix, but there is no free consensus feed for the women's tournament.</p>
+<p>How it's built (<code>src/ncaawbb/bracket.py</code>):</p>
+<ol>
+<li><strong>Selection score:</strong> the average of a team's Predictive and Resume z-scores.</li>
+<li><strong>Automatic bids:</strong> each conference's best team by that score gets the bid (marked *), standing in for the conference tournament champion.</li>
+<li><strong>At-large bids:</strong> the best remaining teams by the same score fill the field to 68.</li>
+<li><strong>First Four:</strong> the four lowest at-large teams and the four lowest automatic qualifiers play in pairs, so their seed lines show more than four teams.</li>
+<li><strong>Seeds:</strong> best first, four per line.</li>
+</ol>
+<p>Each team shows whether it's an automatic or at-large bid, and its Predictive (P) and Resume (R) ranks. <strong>Bubble</strong> lists the last four at-large teams in and the first eight teams out. Teams still moving up to D1 can't play in the tournament; the projection doesn't account for that. Early in the season, before conference play, the automatic bids especially are guesses.</p>
+</section>
+<section class="card guide-card" id="players">
+<h2>Players</h2>
+<p><strong>Top 50 players</strong> by our own composite rating. Advanced player metrics (win shares, box plus/minus, PORPAG) aren't freely available for women's basketball, and ESPN's PER is blank for women, so this one is built from <strong>box-score totals</strong> on ESPN, the same way as the team composite:</p>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Metric</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GmSc/40</strong></td>
+<td><strong>Game Score per 40 minutes:</strong> John Hollinger's one-number summary of a box score (points, shooting, rebounds, assists, steals, blocks, minus misses, turnovers and fouls), scaled to 40 minutes. ESPN doesn't split offensive and defensive rebounds, so every rebound counts 0.4.</td>
+</tr>
+<tr>
+<td><strong>Scoring/40</strong></td>
+<td><strong>Scoring value per 40:</strong> points per 40 minutes above what an average eligible player would score on the same shots (true-shooting attempts). It rewards scoring a lot <em>and</em> efficiently: +5 is excellent, a minus means below-average efficiency.</td>
+</tr>
+<tr>
+<td><strong>STL+BLK/40</strong></td>
+<td>Steals plus blocks per 40 minutes, so defense counts for something.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Score:</strong> each metric becomes a z-score among <strong>eligible</strong> players (0 = an average eligible player, +2 is excellent), and the score is their average, with equal weights.</li>
+<li><strong>Eligible</strong> means at least <strong>40% of the team's minutes</strong> (team minutes = 40 × games played), so short-sample flukes stay off the list. Early in the season the list still moves a lot.</li>
+<li><strong>Limits:</strong> box scores can't see much defense beyond steals and blocks, and nothing adjusts for the strength of a player's opponents or teammates, so a star on a weaker team can rate as high as one on a contender.</li>
+<li><strong>Sorting and shading:</strong> click any heading to sort. Shading on the three metric columns marks how high each ranks among eligible players; the darker the tint, the closer to the top.</li>
+</ul>
+<p><strong>Players table columns:</strong></p>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Column</th>
+<th>What it means</th>
+<th>Better is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>#</strong></td>
+<td>Rank by the composite <strong>Score</strong> among all eligible D1 players</td>
+<td>Lower</td>
+</tr>
+<tr>
+<td><strong>Player</strong></td>
+<td>Name, with team logo and team. Click it for the player page.</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>Pos</strong></td>
+<td>Position as ESPN lists it (G, F, C)</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>Min%</strong></td>
+<td>Share of the team's total minutes the player has been on the floor. 75% means about 30 of 40 minutes a game. Eligibility needs 40% or more.</td>
+<td>Higher = bigger role</td>
+</tr>
+<tr>
+<td><strong>PTS / REB / AST</strong></td>
+<td>Points, rebounds and assists per game</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td><strong>TS%</strong></td>
+<td>True shooting percentage: scoring efficiency that counts threes as worth more and includes free throws. Around 52–55% is typical for a regular, 60%+ is very good.</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td><strong>GmSc/40 / Scoring/40 / STL+BLK/40</strong></td>
+<td>The three metrics above</td>
+<td>Higher</td>
+</tr>
+<tr>
+<td><strong>Score</strong></td>
+<td>The composite: the average of the three z-scores</td>
+<td>Higher</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Player page:</strong> click a player for their rank, score, minutes, per-game and shooting numbers, and each metric's value, rank and z-score. A team page's <strong>Roster</strong> card lists its players by share of minutes, with their rank (– = below 40% of team minutes).</p>
+</section>
+<section class="card guide-card" id="games">
+<h2>Games</h2>
+<p>The <strong>Games</strong> tab shows every scheduled game involving a D1 team, one day at a time. Use <strong>‹ ›</strong> to change the day and <strong>Today</strong> to jump back. Each card shows both teams with their Predictive rank, then:</p>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Column</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Win %</strong></td>
+<td>Our chance that the team wins. The favorite's name is bold and its bar is blue.</td>
+</tr>
+<tr>
+<td><strong>Pred</strong></td>
+<td>Predicted points for each team</td>
+</tr>
+<tr>
+<td><strong>Final</strong></td>
+<td>The final score, once the game is over. The winner's score is bold.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>✓ Pick right / ✗ Pick wrong</strong> shows whether the favorite won. "No prediction" means no prediction was locked in before game day, which covers games from before tracking started and games against non-D1 teams, which have no ratings. The filter shows all games, games with a Top 25 team, close games (the favorite between 40% and 60%) or conference games. The schedule has dates but no tip-off times, so cards say "Scheduled".</p>
+<p><strong>How predictions are made:</strong></p>
+<ul>
+<li><strong>Pace:</strong> possessions = the two teams' tempos multiplied, divided by the D1 average tempo.</li>
+<li><strong>Points:</strong> each team's points = its offense × the opponent's defense ÷ the D1 average, scaled to those possessions. Offense, defense and tempo are the composite's averages (the AdjO, AdjD and Tempo columns).</li>
+<li><strong>Stretch:</strong> the gap between the two teams is multiplied by <strong>1.5</strong>, keeping their combined total. Early in the season the ratings under-state how lopsided women's games are: across the season's first 1,300 D1 games, real margins ran about 1.5 times the ratings' margins.</li>
+<li><strong>Home court:</strong> worth <strong>2.6 points</strong>, so the home team gets +1.3 and the visitor −1.3. Nothing is added at neutral sites.</li>
+<li><strong>Win %:</strong> comes from the predicted margin, assuming the real margin typically misses by about <strong>12 points</strong>.</li>
+<li><strong>Updates and locking:</strong> predictions are refreshed each morning, and <strong>locked</strong> at 10 AM Eastern on game day (the morning run makes the final one; the backup run leaves that day's games alone, since some tip off at 11). The record counts only locked predictions.</li>
+</ul>
+<p><strong>Where the numbers come from:</strong> <code>python -m ncaawbb.tools.calibrate</code> re-predicts every completed D1 game with the current ratings and fits the stretch and home court by least squares; the typical miss is what's left over, plus 15% because those ratings already knew the results. On Dec 1, 2026 it gave a stretch of 1.50, home court 2.6 points and a typical miss of 12.0 points. Re-run it during the season and update <code>config/weights.yaml</code>.</p>
+<p><strong>How the win % works:</strong></p>
+<p>The win % answers one question: given the predicted margin, how often does that team actually win? Real games scatter around the prediction. A team predicted to win by 6 sometimes wins by 20 and sometimes loses by 5. Across many games, the real margin misses the predicted one by about <strong>12 points</strong> for a typical game, in a bell-shaped pattern: small misses are common and big ones are rare. About two of every three games finish within 12 points of the predicted margin.</p>
+<p>So the win % is the share of that bell curve where the team still comes out ahead:</p>
+<ul>
+<li><strong>Predicted margin 0:</strong> a coin flip, 50% each.</li>
+<li><strong>Bigger predicted margin:</strong> the curve shifts further past zero, so the favorite wins more often.</li>
+<li><strong>The two teams always add up to 100%.</strong></li>
+</ul>
+<div class="plain-wrap"><table class="plain guide-table">
+<thead>
+<tr>
+<th>Predicted margin</th>
+<th>Favorite's win %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 points</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>57%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>63%</td>
+</tr>
+<tr>
+<td>6</td>
+<td>69%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>75%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>80%</td>
+</tr>
+<tr>
+<td>12</td>
+<td>84%</td>
+</tr>
+<tr>
+<td>15</td>
+<td>89%</td>
+</tr>
+<tr>
+<td>20</td>
+<td>95%</td>
+</tr>
+<tr>
+<td>25</td>
+<td>98%</td>
+</tr>
+<tr>
+<td>30+</td>
+<td>99% or more (shown as "&gt;99%")</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Worked example:</strong> Team A (offense 108, defense 94, tempo 72) hosts Team B (offense 104, defense 97, tempo 69). Assume D1 averages of 98 points per 100 possessions and a tempo of 70.5.</p>
+<ol>
+<li><strong>Possessions:</strong> 72 × 69 ÷ 70.5 = 70.5.</li>
+<li><strong>Team A's points:</strong> 108 × 97 ÷ 98 × 70.5 ÷ 100 = 75.3.</li>
+<li><strong>Team B's points:</strong> 104 × 94 ÷ 98 × 70.5 ÷ 100 = 70.3.</li>
+<li><strong>Stretch:</strong> the 5.0-point gap × 1.5 = 7.6, around the same 145.6 total: 76.6 to 69.0.</li>
+<li><strong>Home court:</strong> +1.3 for Team A and −1.3 for Team B: <strong>77.9 to 67.7</strong>, a 10.2-point margin.</li>
+<li><strong>Win %:</strong> with a 12-point typical miss, Team A wins about <strong>80%</strong> of the time and Team B about <strong>20%</strong>. The card shows a predicted score of 78–68 (rounded).</li>
+</ol>
+<p><strong>What the win % does and doesn't mean:</strong></p>
+<ul>
+<li><strong>An 80% favorite is supposed to lose 1 time in 5.</strong> An upset doesn't mean the prediction was wrong. Only a pattern over many games does.</li>
+<li><strong>The calibration table checks the percentages.</strong> In the "Are the win percentages honest?" table, if 80–90% favorites win about 85% of the time, the percentages are honest. If they win much more often, the 12-point spread is too wide. If they win much less often, it's too narrow.</li>
+<li><strong>It covers only what the ratings know.</strong> Injuries, suspensions, rest and travel aren't included, and early-season ratings still lean on preseason expectations.</li>
+</ul>
+<p><strong>Record (tiles at the top):</strong></p>
+<ul>
+<li><strong>Picks right, season / Last 7 days:</strong> how often the favorite won. Women's games have more mismatches than men's, so expect this to run higher than the men's 70–75%.</li>
+<li><strong>Avg miss, margin:</strong> average points between the predicted and actual margin.</li>
+<li><strong>Avg miss, total:</strong> average points between the predicted and actual combined score.</li>
+<li><strong>Are the win percentages honest?</strong> Open it to see the predictions grouped by the favorite's win %. When we say 70–80%, the favorite should win about 75% of the time.</li>
+</ul>
+<p>The record starts on the day predictions began; there's no back-filled history. On each <strong>team page</strong>, the game log has a <strong>Pred</strong> column with the team's win % and predicted score. Played games show ✓ or ✗.</p>
+<p>The settings (<code>home_court</code>, <code>margin_sd</code>, <code>margin_scale</code>) are in <code>config/weights.yaml</code> under <code>predictions</code>.</p>
+</section>
+<section class="card guide-card" id="header-badges">
+<h2>Header badges</h2>
+<p>The badges under the title show each source's status on the latest run:</p>
+<ul>
+<li><strong>OK</strong> (green dot): downloaded today.</li>
+<li><strong>Stale</strong> (amber dot): today's download failed, so the last good data (up to 3 days old) is in use.</li>
+<li><strong>Failed</strong> (red dot): no usable data.</li>
+<li><strong>Not yet this season</strong> (hollow dot): the source still shows last season, e.g. the NCAA's NET before early December.</li>
+</ul>
+<p>On a phone the badges fold into one summary line; tap it to expand. Tabs whose data the pipeline hasn't produced (for example Players, if ESPN is unreachable) are hidden.</p>
+</section>
+    <p class="legend-note"><a href="./">← Back to rankings</a></p>
+  </main>
+</body>
+</html>

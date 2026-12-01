@@ -1,0 +1,43 @@
+# Season is identified by its END year: 2027 = the 2026-27 season.
+# "auto" picks it from today's date (August onward counts as the next season).
+season: auto
+
+# The daily job only runs between these dates (MM-DD); the site keeps the
+# final rankings during the off-season. A manual run ignores this.
+active_window:
+  start: "11-01"
+  end: "04-15"
+
+# The pipeline exits non-zero when this many sources (or more) fail in one run.
+max_failed_sources: 3
+
+# A failed source falls back to its last good download for up to this many days.
+stale_max_days: 3
+
+# Women's sources. ESPN BPI (not offered for women), Haslametrics and
+# TeamRankings (no women's ratings found) and CollegeBasketballData (men's
+# games only) are not used; see the README.
+sources:
+  torvik:
+    enabled: true
+    url: "https://barttorvik.com/ncaaw/{season}_team_results.csv"
+  warrennolan_elo:
+    enabled: true
+    # Chess-style ELO from wins and losses (margins are not used).
+    url: "https://www.warrennolan.com/basketballw/{season}/elo"
+  inhouse:
+    enabled: true
+    # Our own rating, fit to this season's scores. The same file also feeds
+    # the team pages and the game predictions; it is downloaded once per run.
+    url: "https://barttorvik.com/ncaaw/{season}_super_sked.csv"
+  warrennolan:
+    enabled: true
+    url: "https://www.warrennolan.com/basketballw/{season}/net"
+  ncaa_net:
+    enabled: true
+    # Usually first published in early December; skipped until it covers this season.
+    url: "https://www.ncaa.com/rankings/basketball-women/d1/ncaa-womens-basketball-net-rankings"
+  warrennolan_polls:
+    enabled: true
+    # AP and Coaches polls (top 25); display only, not in the composite.
+    url: "https://www.warrennolan.com/basketballw/{season}/polls"
