@@ -1,0 +1,40 @@
+# Composite settings. Edit weights freely; they are rescaled to sum to 1
+# over whichever inputs a team actually has.
+#
+# Each input:
+#   sources: list of sources; the first one with data for a team is used
+#   metric:  metric name from the parsers (see src/ncaawbb/sources)
+#   kind:    value (a rating; standardized to z-scores) or rank (1 = best)
+#   weight:  relative weight
+
+# Drop each team's highest and lowest input when it has at least this many.
+# With fewer inputs (Torvik alone for now) no trimming happens.
+trim_min_inputs: 4
+
+predictive:            # how good is the team?
+  - {sources: [torvik], metric: rating, kind: value, weight: 1.0}
+
+resume:                # what has the team earned? (no ESPN strength of record for women)
+  - {sources: [ncaa_net, warrennolan], metric: net_rank, kind: rank,  weight: 0.60}
+  - {sources: [torvik],                metric: wab,      kind: value, weight: 0.40}
+
+# Stats averaged across sources. Each input is standardized; "invert"
+# flips a metric whose direction is opposite to the stat. The average is
+# put back on the typical scale of the `scale_from` sources; without
+# scale_from only a rank is shown.
+stats:
+  adj_o:
+    inputs: [[torvik, adj_o]]
+    scale_from: [torvik]
+    best: high
+  adj_d:
+    inputs: [[torvik, adj_d]]
+    scale_from: [torvik]
+    best: low
+  tempo:
+    inputs: [[torvik, tempo]]
+    scale_from: [torvik]
+    best: high          # rank 1 = fastest
+  sos:
+    inputs: [[torvik, sos]]
+    best: high          # rank 1 = toughest schedule
