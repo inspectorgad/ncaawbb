@@ -503,19 +503,19 @@ async function renderTeam(id) {
     ${hasTeamDetails() ? `<div class="grid2">
       <section class="card">
         <h3>Four factors</h3>
-        <p class="desc">The four stats that best explain winning. Offense = this team; defense = what opponents do against it. Ranks are out of D1 (1 = best).</p>
+        <p class="desc">The four stats that best explain winning, from games against D1 opponents. Offense = this team; defense = what opponents do against it. Ranks are out of D1 (1 = best).</p>
         <div class="plain-wrap" id="four-factors"><p class="empty">Loading stats…</p></div>
       </section>
       <section class="card">
         <h3>Game log</h3>
-        <p class="desc">Results so far and games in the next week, with dates and tip-off times in your time zone. Grey number = opponent's predictive rank; (N) = neutral site; hover a row for the event name.</p>
+        <p class="desc">Results so far and the rest of the schedule (dates only; the schedule file has no tip-off times). Grey number = opponent's Predictive rank; (N) = neutral site.</p>
         <div class="plain-wrap" id="game-log"><p class="empty">Loading games…</p></div>
       </section>
     </div>
     <div class="grid2">
       <section class="card">
         <h3>Season stats</h3>
-        <p class="desc">Per game unless it's a percentage, with D1 ranks (1 = best). "Opponents" is what teams have done against this one, so a low opponent figure ranks well.</p>
+        <p class="desc">Per game unless it's a percentage, with D1 ranks (1 = best), from games against D1 opponents. "Opponents" is what teams have done against this one, so a low opponent figure ranks well.</p>
         <div class="plain-wrap" id="season-stats"><p class="empty">Loading stats…</p></div>
       </section>
     </div>` : ""}
@@ -604,7 +604,7 @@ function renderTeamDetail(d) {
     <tbody>${d.stats.map((s) => `<tr><td class="l">${esc(s.label)}</td>
       <td>${val(STAT_PCT, s.key, s.team)}</td>${rankCell(s.team_rank)}<td>${val(STAT_PCT, s.key, s.opp)}</td>${rankCell(s.opp_rank)}</tr>`).join("")}
     </tbody></table>
-    <p class="desc" style="margin-top:8px">${d.games_played ?? "–"} games played (as of ${esc(d.as_of)}). Computed from the box scores in BartTorvik's schedule file.</p>`;
+    <p class="desc" style="margin-top:8px">${d.games_played ?? "–"} games played, ${d.stat_games ?? "–"} against D1 teams (as of ${esc(d.as_of)}). Computed from the box scores in BartTorvik's schedule file.</p>`;
 
   const siteText = { H: "vs", A: "@", N: "vs" };
   const siteTitle = { H: "home", A: "away", N: "neutral site" };
@@ -623,13 +623,13 @@ function renderTeamDetail(d) {
       : `<span class="muted">–</span>`;
     return `<tr${g.result ? "" : ' class="muted-row"'} title="${esc(g.note || "")}">
       <td class="l">${gameDay(g)}${g.result ? "" : `<span class="sub">${gameTime(g)}</span>`}</td><td class="l opp-cell">${where} ${name}${tags}</td>
-      <td class="pred-cell">${predCell}</td><td>${result}</td></tr>`;
+      ${hasGames() ? `<td class="pred-cell">${predCell}</td>` : ""}<td>${result}</td></tr>`;
   });
   $("#game-log").innerHTML = rows.length
     ? `<div class="plain-wrap"><table class="plain"><thead><tr><th class="l">Date</th><th class="l">Opponent</th>
-       <th title="Our win chance and predicted score, made before tip-off (✓/✗ once played)">Pred</th><th>Result</th></tr></thead>
+       ${hasGames() ? `<th title="Our win chance and predicted score, made before the game (✓/✗ once played)">Pred</th>` : ""}<th>Result</th></tr></thead>
        <tbody>${rows.join("")}</tbody></table></div>
-       <p class="desc" style="margin-top:8px">Pred: our win chance and predicted score, locked at tip-off. ${helpLink("#/games", "All games")}</p>`
+       ${hasGames() ? `<p class="desc" style="margin-top:8px">Pred: our win chance and predicted score, locked on game day. ${helpLink("#/games", "All games")}</p>` : ""}`
     : `<p class="empty">No games yet.</p>`;
 }
 
@@ -671,8 +671,8 @@ function resumeTable(t) {
     ["Torvik projected record", s.torvik?.proj_wins == null ? "–" : `${fmt(s.torvik.proj_wins, 1)}–${fmt(s.torvik.proj_losses, 1)}`],
     ["AP poll", polls.ap_rank ? `#${fmtInt(polls.ap_rank)} (${fmtInt(polls.ap_points)} pts)` : "unranked"],
     ["Coaches poll", polls.coaches_rank ? `#${fmtInt(polls.coaches_rank)} (${fmtInt(polls.coaches_points)} pts)` : "unranked"],
-    ["Our projected seed", t.proj?.seed ? `${t.proj.seed}${t.proj.auto ? " (automatic bid)" : ""}${t.proj.first_four ? ", First Four" : ""}`
-      : t.proj?.bubble ? t.proj.bubble : "not in our projected field"],
+    ...(!hasProjection() ? [] : [["Our projected seed", t.proj?.seed ? `${t.proj.seed}${t.proj.auto ? " (automatic bid)" : ""}${t.proj.first_four ? ", First Four" : ""}`
+      : t.proj?.bubble ? t.proj.bubble : "not in our projected field"]]),
   ];
   const q = t.quads;
   return `<table class="plain"><tbody>${lines.map(([k, v]) => `<tr><td class="l">${k}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>

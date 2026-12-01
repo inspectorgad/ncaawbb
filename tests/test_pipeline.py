@@ -44,7 +44,12 @@ def test_offline_run(fixtures_dir, tmp_path):
     assert {"torvik", "warrennolan_elo", "inhouse", "warrennolan"} == set(top["sources"])
     assert top["record"] == "9-0"
 
+    sc = json.loads((paths.site_data / "team" / "south-carolina.json").read_text())
+    assert sc["games_played"] == 9 and len(sc["four_factors"]) == 4
+    assert len(list((paths.site_data / "team").glob("*.json"))) == 363
+
     meta = json.loads((paths.site_data / "meta.json").read_text())
+    assert meta["team_details"]["status"] == "ok" and meta["team_details"]["schedule"] == "ok"
     assert meta["weights"]["trim_min_inputs"] == 4
     history = json.loads((paths.site_data / "history" / f"{TODAY}.json").read_text())
     assert history["fields"][0] == "pred_rank" and len(history["teams"]) == 363

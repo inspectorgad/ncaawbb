@@ -11,7 +11,8 @@ Per source, the outcome is one of:
   not_configured  the source needs setup that is missing (e.g. an API key)
 
 Writes data/latest/<source>.csv (last good rows per source) and
-site/data/{latest.json, meta.json, history/<date>.json}. Only the history
+site/data/{latest.json, meta.json, history/<date>.json} and per-team
+stats / game logs in site/data/team/<team_id>.json. Only the history
 snapshots are committed; the rest is rebuilt each run (GitHub Actions keeps
 data/latest in its cache for the stale-data fallback).
 """
@@ -28,7 +29,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import DATA_DIR, EASTERN, PROJECT_ROOT, build_site_data, composite, today_eastern
+from . import DATA_DIR, EASTERN, PROJECT_ROOT, build_site_data, composite, schedule, team_details, today_eastern
 from .config import load_sources_config
 from .crosswalk import Crosswalk
 from .fetching import NotConfigured, make_session
@@ -172,11 +173,16 @@ def run(
     if long.empty:
         raise RuntimeError("no usable sources")
     table = composite.build(long, weights)
+    sched_url = cfg["sources"].get("inhouse", {}).get("url", schedule.URL)
+    details = team_details.run(
+        cfg["season"], today, crosswalk, out_dir=paths.site_data / "team", cache_dir=paths.cache,
+        fixtures=fixtures, url=sched_url, max_days=int(cfg.get("stale_max_days", 3)),
+    )
     meta = {
         "as_of": today.isoformat(),
         "season": cfg["season"],
         "sources": [asdict(s) for s in statuses],
-        "team_details": {"status": "not_run"},
+        "team_details": details,
         "players": {"status": "not_run"},
         "weights": weights,
     }
