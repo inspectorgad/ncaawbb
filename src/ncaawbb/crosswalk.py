@@ -17,7 +17,9 @@ import pandas as pd
 
 from . import DATA_DIR
 
-ID_SOURCES: dict[str, str] = {}  # sources matched by an id column in teams.csv (none so far)
+# sources matched by an id column in teams.csv: the in-house rating's ESPN
+# backup names teams by ESPN id (its Torvik names come from SHARED_ALIASES)
+ID_SOURCES: dict[str, str] = {"inhouse": "espn_id"}
 # source -> the source whose team-name spellings it uses
 SHARED_ALIASES = {
     "inhouse": "torvik",            # built from Torvik's schedule file

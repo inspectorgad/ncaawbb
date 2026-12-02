@@ -222,6 +222,8 @@ def run(
         write(details, out_dir, today.isoformat())
         n_games = sum(1 for g in games if g["status"] == "final")
         log.info("team details: %d teams, %d final games (%s)", len(details), n_games, sched_status)
+        if sched_status == "espn backup":
+            log.warning("team details: ESPN backup has no box scores; season stats and four factors left empty")
         return {"status": "ok", "teams": len(details), "final_games": n_games, "schedule": sched_status,
                 "predictions": pred_status}
     except Exception as exc:  # never fail the daily run over extras

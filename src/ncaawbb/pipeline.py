@@ -50,6 +50,7 @@ class SourceStatus:
     data_date: str | None = None
     unmatched: list[str] = field(default_factory=list)
     error: str | None = None
+    note: str | None = None  # e.g. a source that ran on a backup today
 
     @property
     def usable(self) -> bool:
@@ -134,6 +135,7 @@ def collect(
             rows.to_csv(paths.cache / f"{name}.csv", index=False)
             frames.append(rows)
             status.status, status.teams = "ok", len(wide)
+            status.note = getattr(source, "note", None)
             status.data_date = status.data_date or as_of
             if unmatched:
                 log.warning("%s: unmatched team names %s (add to data/aliases.csv)", name, unmatched)
@@ -169,6 +171,7 @@ def run(
     weights = composite.load_weights()
     crosswalk = Crosswalk.load()
 
+    schedule.configure(paths.cache, today, int(cfg.get("stale_max_days", 3)))
     long, statuses = collect(cfg, crosswalk, today, paths, fixtures)
     if long.empty:
         raise RuntimeError("no usable sources")

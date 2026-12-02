@@ -128,3 +128,11 @@ def test_calibrate_estimates(fixtures_dir):
     flat = pd.DataFrame({"adj_o": 100.0, "adj_d": 100.0, "tempo": 70.0}, index=ids)
     r = calibrate.estimate(games, predictions.Model(flat))
     assert r["games"] > 1000 and r["home_court"] > 0 and r["margin_sd"] > 10
+
+
+def test_missing_tempo_uses_the_d1_average():
+    table = pd.DataFrame({"adj_o": [110.0, 100.0], "adj_d": [95.0, 105.0], "tempo": [float("nan")] * 2},
+                         index=["x", "y"])
+    m = predictions.Model(table)
+    assert m.has("x") and (m.ratings["tempo"] == predictions.DEFAULT_TEMPO).all()
+    assert m.predict("x", "y", neutral=True)["p"] > 0.5

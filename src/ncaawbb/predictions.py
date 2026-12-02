@@ -39,6 +39,7 @@ log = logging.getLogger("ncaawbb")
 _NORMAL = NormalDist()
 
 DEFAULTS = {"home_court": 3.0, "margin_sd": 12.5, "margin_scale": 1.0}
+DEFAULT_TEMPO = 70.0  # possessions per 40 minutes, about the D1 women's average
 FREEZE_HOUR = 10  # Eastern; no game-day refresh from this hour on
 BUCKETS = [(0.5, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 1.01)]
 
@@ -56,11 +57,16 @@ class Model:
         self.home_court = float(cfg["home_court"])
         self.margin_sd = float(cfg["margin_sd"])
         self.margin_scale = float(cfg["margin_scale"])
-        cols = ["adj_o", "adj_d", "tempo"]
-        missing = [c for c in cols if c not in table.columns]
+        missing = [c for c in ("adj_o", "adj_d") if c not in table.columns]
         if missing:
             raise ValueError(f"composite has no {missing}")
-        self.ratings = table[cols].dropna()
+        ratings = table[["adj_o", "adj_d"]].copy()
+        # tempo comes from Torvik only; on a day without it, every team plays at the D1 average
+        tempo = table["tempo"] if "tempo" in table.columns else pd.Series(float("nan"), index=table.index)
+        ratings["tempo"] = tempo.fillna(tempo.mean() if tempo.notna().any() else DEFAULT_TEMPO)
+        self.ratings = ratings.dropna()
+        if self.ratings.empty:
+            raise ValueError("composite has no offense/defense ratings today")
         self.avg_eff = (self.ratings["adj_o"].mean() + self.ratings["adj_d"].mean()) / 2
         self.avg_tempo = self.ratings["tempo"].mean()
 
