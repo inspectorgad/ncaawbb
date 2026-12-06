@@ -31,7 +31,7 @@ from typing import Any
 
 import requests
 
-from . import DATA_DIR, eastern_date
+from . import DATA_DIR, eastern_date, manual
 from .fetching import fetch_bytes
 
 log = logging.getLogger("ncaawbb")
@@ -297,9 +297,11 @@ def configure(cache_dir: Path, today: dt.date, max_days: int = 3) -> None:
 def get_raw(url: str, season: int, session: requests.Session | None = None) -> tuple[bytes, str]:
     """The best schedule available, once per run, and where it came from.
 
-    1. Torvik's file today            -> "ok"
-    2. Torvik's saved copy (<= max_days old)  -> "stale (<date>)"
-    3. ESPN's scoreboard              -> "espn backup"
+    1. A file uploaded to data/manual/ today or yesterday -> "manual (<date>)"
+    2. Torvik's file today                                -> "ok"
+    3. The newer of an upload (<= 7 days) and Torvik's saved copy (<= max_days)
+                                                          -> "manual (<date>)" / "stale (<date>)"
+    4. ESPN's scoreboard                                  -> "espn backup"
     Raises if none of them works.
     """
     key = url.format(season=season)
@@ -307,6 +309,16 @@ def get_raw(url: str, season: int, session: requests.Session | None = None) -> t
         return _chosen[key]
     cache_dir = _settings["cache_dir"]
     today = _settings["today"] or dt.date.today()
+    upload = manual.find("schedule", season, today, manual.run_max_days())
+    if upload:
+        try:
+            parse(upload[0])
+        except Exception as exc:  # noqa: BLE001 - a broken upload is skipped, not fatal
+            log.error("manual upload %s_super_sked.csv can't be read (%s); ignored", season, exc)
+            upload = None
+    if upload and manual.is_fresh(upload[1], today):
+        _chosen[key] = (upload[0], f"manual ({upload[1].isoformat()})")
+        return _chosen[key]
     try:
         raw = fetch_raw(key, session)
         parse(raw)  # check it before saving it
@@ -316,15 +328,20 @@ def get_raw(url: str, season: int, session: requests.Session | None = None) -> t
             (cache_dir / (CACHE_NAME + ".date")).write_text(today.isoformat())
         result = (raw, "ok")
     except Exception as exc:  # noqa: BLE001 - try the fallbacks
-        result = None
+        options = []
+        if upload:
+            options.append((upload[1], upload[0], f"manual ({upload[1].isoformat()})"))
         if cache_dir:
             cache, stamp = cache_dir / CACHE_NAME, cache_dir / (CACHE_NAME + ".date")
             if cache.exists() and stamp.exists():
                 day = dt.date.fromisoformat(stamp.read_text().strip())
                 if (today - day).days <= _settings["max_days"]:
-                    log.warning("schedule failed (%s); using Torvik's copy from %s", exc, day)
-                    result = (cache.read_bytes(), f"stale ({day.isoformat()})")
-        if result is None:
+                    options.append((day, cache.read_bytes(), f"stale ({day.isoformat()})"))
+        if options:
+            day, raw, status = max(options, key=lambda o: o[0])
+            log.warning("schedule failed (%s); using %s", exc, status)
+            result = (raw, status)
+        else:
             log.warning("schedule failed (%s); trying ESPN's scoreboard", exc)
             raw = fetch_espn(season, today, cache_dir or Path("."), session)
             if len(parse_espn(raw)) < 100:

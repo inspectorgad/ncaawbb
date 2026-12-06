@@ -29,7 +29,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import DATA_DIR, EASTERN, PROJECT_ROOT, build_site_data, composite, players, schedule, team_details, today_eastern
+from . import DATA_DIR, EASTERN, PROJECT_ROOT, build_site_data, composite, manual, players, schedule, team_details, today_eastern
 from .config import load_sources_config
 from .crosswalk import Crosswalk
 from .fetching import NotConfigured, make_session
@@ -172,6 +172,7 @@ def run(
     crosswalk = Crosswalk.load()
 
     schedule.configure(paths.cache, today, int(cfg.get("stale_max_days", 3)))
+    manual.configure(today, int(cfg.get("manual_max_days", manual.MAX_DAYS)))
     long, statuses = collect(cfg, crosswalk, today, paths, fixtures)
     if long.empty:
         raise RuntimeError("no usable sources")

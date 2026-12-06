@@ -112,7 +112,8 @@ class Inhouse(Source):
         raw, status = schedule.get_raw(self.url_template, self.season, session)
         self.note = None if status == "ok" else (
             "ESPN scores (Torvik unreachable; pace assumed)" if status == "espn backup"
-            else f"Torvik's schedule from {status[7:-1]}" if status.startswith("stale") else status)
+            else f"Torvik's schedule from {status[7:-1]}" if status.startswith("stale")
+            else f"manual upload from {status[8:-1]}" if status.startswith("manual") else status)
         return raw
 
     @staticmethod
