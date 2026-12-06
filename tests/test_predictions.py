@@ -54,17 +54,18 @@ def test_freeze_rule():
 
 def test_prediction_freezes_on_game_day_and_is_graded(model):
     entries = predictions.update({}, [game(9, "good", "bad", "2026-11-21")], model, et(2026, 11, 21, 6), "2026-11-21")
-    made = dict(entries["9"])
+    key = predictions.game_key("2026-11-21", "good", "bad")
+    made = dict(entries[key])
     assert made["date"] == "2026-11-21" and made["made"] == "2026-11-21"
 
     # ratings change after the cut-off: the stored prediction must not move
     other = predictions.Model(model.ratings.assign(adj_o=[100.0, 115.0, 105.0]))
     entries = predictions.update(entries, [game(9, "good", "bad", "2026-11-21")], other, et(2026, 11, 21, 11), "2026-11-21")
-    assert entries["9"] == made
+    assert entries[key] == made
     entries = predictions.update(entries, [game(9, "good", "bad", "2026-11-21", "final", 80, 70)], other,
                                  et(2026, 11, 22, 6), "2026-11-22")
-    assert {k: v for k, v in entries["9"].items() if k != "final"} == made
-    assert entries["9"]["final"] == [80, 70]
+    assert {k: v for k, v in entries[key].items() if k != "final"} == made
+    assert entries[key]["final"] == [80, 70]
 
 
 def test_past_and_non_d1_games_are_never_predicted(model):
@@ -109,8 +110,10 @@ def test_pipeline_writes_games_and_team_predictions(fixtures_dir, tmp_path):
     assert all(g.get("home") and g.get("away") for g in predicted)
     assert json.loads((site / "history" / "predictions.json").read_text())["season"] == 2027
     sc = json.loads((site / "team" / "south-carolina.json").read_text())
-    upcoming = [g for g in sc["games"] if g["status"] == "scheduled" and g["opp"]]
-    assert upcoming and all(g["pred"] and 0 <= g["pred"]["win"] <= 1 for g in upcoming)
+    upcoming = [g for g in sc["games"] if g["status"] == "scheduled" and g["opp"] and g["date"] >= "2026-12-01"]
+    week = [g for g in upcoming if g["date"] <= "2026-12-08"]
+    assert week and all(g["pred"] and 0 <= g["pred"]["win"] <= 1 for g in week)
+    assert all(g["pred"] is None for g in upcoming if g["date"] > "2026-12-08")  # beyond the next week
     meta = json.loads((site / "meta.json").read_text())
     assert meta["team_details"]["predictions"]["status"] == "ok"
 
@@ -136,3 +139,39 @@ def test_missing_tempo_uses_the_d1_average():
     m = predictions.Model(table)
     assert m.has("x") and (m.ratings["tempo"] == predictions.DEFAULT_TEMPO).all()
     assert m.predict("x", "y", neutral=True)["p"] > 0.5
+
+
+def test_same_game_from_two_schedule_sources_is_one_entry(model):
+    """Torvik's file and the ESPN backup give a game different ids, and may list a
+    neutral-site game's teams the other way round: still one prediction, graded right."""
+    now = et(2026, 12, 6, 6)
+    torvik = game("LindenwoodColorado St.12-7", "good", "bad", "2026-12-07", neutral=True)
+    espn = game("espn-401", "bad", "good", "2026-12-07", neutral=True)
+    entries = predictions.update({}, [torvik], model, now, "2026-12-06")
+    entries = predictions.update(entries, [espn], model, now, "2026-12-06")
+    assert len(entries) == 1
+    e = next(iter(entries.values()))
+    final = game("espn-401", "bad", "good", "2026-12-07", "final", 60, 75, neutral=True)  # bad 60, good 75
+    predictions.update(entries, [final], model, et(2026, 12, 8, 6), "2026-12-08")
+    assert e["final"] == ([75, 60] if e["home"] == "good" else [60, 75])
+    row = predictions.site_games([final], entries)[0]
+    assert row["pred"]["p"] < 0.5  # from the listed home team's (bad's) side
+
+
+def test_only_the_next_week_is_predicted(model):
+    now = et(2026, 12, 6, 6)
+    games = [game(1, "good", "bad", "2026-12-13"), game(2, "good", "bad", "2026-12-14")]
+    entries = predictions.update({}, games, model, now, "2026-12-06")
+    assert [e["date"] for e in entries.values()] == ["2026-12-13"]
+
+
+def test_old_logs_are_rekeyed_and_duplicates_merged(tmp_path):
+    log = {"season": 2027, "games": {
+        "espn-1": {"date": "2026-12-01", "home": "a", "away": "b", "h": 70, "a": 60, "p": 0.8, "final": [70, 61]},
+        "Ab12-1": {"date": "2026-12-01", "home": "b", "away": "a", "h": 60, "a": 70, "p": 0.2},
+    }}
+    path = tmp_path / "predictions.json"
+    path.write_text(json.dumps(log))
+    entries = predictions.load_log(path, 2027)
+    assert list(entries) == [predictions.game_key("2026-12-01", "a", "b")]
+    assert entries[predictions.game_key("2026-12-01", "a", "b")]["final"] == [70, 61]

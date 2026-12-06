@@ -560,7 +560,7 @@
 <li><strong>Stretch:</strong> the gap between the two teams is multiplied by <strong>1.5</strong>, keeping their combined total. Early in the season the ratings under-state how lopsided women's games are: across the season's first 1,300 D1 games, real margins ran about 1.5 times the ratings' margins.</li>
 <li><strong>Home court:</strong> worth <strong>2.6 points</strong>, so the home team gets +1.3 and the visitor −1.3. Nothing is added at neutral sites.</li>
 <li><strong>Win %:</strong> comes from the predicted margin, assuming the real margin typically misses by about <strong>12 points</strong>.</li>
-<li><strong>Updates and locking:</strong> predictions are refreshed each morning, and <strong>locked</strong> at 10 AM Eastern on game day (the morning run makes the final one; the backup run leaves that day's games alone, since some tip off at 11). The record counts only locked predictions.</li>
+<li><strong>Updates and locking:</strong> games in the next 7 days are predicted, refreshed each morning, and <strong>locked</strong> at 10 AM Eastern on game day (the morning run makes the final one; the backup run leaves that day's games alone, since some tip off at 11). The record counts only locked predictions.</li>
 </ul>
 <p><strong>Where the numbers come from:</strong> <code>python -m ncaawbb.tools.calibrate</code> re-predicts every completed D1 game with the current ratings and fits the stretch and home court by least squares; the typical miss is what's left over, plus 15% because those ratings already knew the results. On Dec 1, 2026 it gave a stretch of 1.50, home court 2.6 points and a typical miss of 12.0 points. Re-run it during the season and update <code>config/weights.yaml</code>.</p>
 <p><strong>How the win % works:</strong></p>

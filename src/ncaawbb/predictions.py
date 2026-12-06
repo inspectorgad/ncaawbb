@@ -41,6 +41,22 @@ _NORMAL = NormalDist()
 DEFAULTS = {"home_court": 3.0, "margin_sd": 12.5, "margin_scale": 1.0}
 DEFAULT_TEMPO = 70.0  # possessions per 40 minutes, about the D1 women's average
 FREEZE_HOUR = 10  # Eastern; no game-day refresh from this hour on
+PREDICT_DAYS = 7  # predict games up to this many days ahead (the schedule file holds the whole season)
+
+
+def game_key(date: str, team_a: str, team_b: str) -> str:
+    """A game's id in the prediction log: its date and the two teams, in a fixed order.
+
+    The schedule's own ids differ between Torvik's file and the ESPN backup,
+    and the two can list a neutral-site game's teams the other way round, so
+    neither is used. Two D1 teams don't meet twice on one day.
+    """
+    a, b = sorted((team_a, team_b))
+    return f"{date}|{a}|{b}"
+
+
+def _key(g: dict) -> str | None:
+    return game_key(g["date"], g["home"], g["away"]) if g.get("home") and g.get("away") else None
 BUCKETS = [(0.5, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 1.01)]
 
 
@@ -90,11 +106,20 @@ class Model:
 # ---------------------------------------------------------------- log
 
 def load_log(path: Path, season: int) -> dict[str, dict]:
+    """The season's predictions, keyed by game_key (older logs keyed by schedule ids are re-keyed)."""
     try:
         data = json.loads(path.read_text())
     except (OSError, ValueError):
         return {}
-    return data.get("games", {}) if data.get("season") == season else {}
+    if data.get("season") != season:
+        return {}
+    out: dict[str, dict] = {}
+    for e in data.get("games", {}).values():
+        key = game_key(e["date"], e["home"], e["away"])
+        # if the same game was logged twice under two schedule ids, keep the graded / earlier one
+        if key not in out or ("final" in e and "final" not in out[key]):
+            out[key] = e
+    return out
 
 
 def update(
@@ -108,19 +133,25 @@ def update(
 
     games: resolved schedule games (ncaawbb.schedule.resolve).
     """
+    last_day = (now.astimezone(EASTERN).date() + dt.timedelta(days=PREDICT_DAYS)).isoformat()
     for g in games:
-        gid = str(g["id"])
+        key = _key(g)
+        if key is None:
+            continue  # non-D1 opponent: no ratings
         home, away = g["home"], g["away"]
-        if g["status"] == "scheduled" and can_predict(g["date"], now) and model.has(home) and model.has(away):
-            entries[gid] = {
+        if (g["status"] == "scheduled" and g["date"] <= last_day and can_predict(g["date"], now)
+                and model.has(home) and model.has(away)):
+            entries[key] = {
                 "date": g["date"], "home": home, "away": away,
                 "neutral": bool(g["neutral"]), **model.predict(home, away, bool(g["neutral"])),
                 "made": as_of,
             }
-        elif gid in entries and g["status"] == "final":
+        elif key in entries and g["status"] == "final":
             hp, ap = g["home_pts"], g["away_pts"]
             if hp is not None and ap is not None:
-                entries[gid]["final"] = [hp, ap]
+                e = entries[key]
+                # store the score from the logged home team's side
+                entries[key]["final"] = [hp, ap] if e["home"] == home else [ap, hp]
     return entries
 
 
@@ -174,7 +205,9 @@ def site_games(games: list[dict], entries: dict[str, dict]) -> list[dict]:
         home, away = g["home"], g["away"]
         if home is None and away is None:
             continue
-        e = entries.get(str(g["id"]))
+        e = entries.get(_key(g) or "")
+        if e and e["home"] != home:  # logged the other way round: flip to this game's home team
+            e = {**e, "h": e["a"], "a": e["h"], "p": round(1 - e["p"], 3)}
         final = g["status"] == "final" and g["home_pts"] is not None
         row = {
             "id": g["id"],
