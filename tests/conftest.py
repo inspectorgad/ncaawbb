@@ -24,3 +24,11 @@ def fixtures_dir() -> Path:
 def raw():
     """raw[source] -> decompressed bytes of the saved download."""
     return {name: gzip.decompress((FIXTURES / f).read_bytes()) for name, f in FILES.items()}
+
+
+@pytest.fixture(autouse=True)
+def no_manual_uploads(tmp_path_factory, monkeypatch):
+    """Tests never see real files uploaded to data/manual/."""
+    from ncaawbb import manual
+
+    monkeypatch.setattr(manual, "MANUAL_DIR", tmp_path_factory.mktemp("manual"))

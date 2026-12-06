@@ -5,7 +5,10 @@ from __future__ import annotations
 import io
 
 import pandas as pd
+import requests
 
+from .. import manual
+from ..fetching import fetch_bytes
 from .base import Source
 
 # CSV column -> our metric name
@@ -33,6 +36,22 @@ COLUMNS = {
 class Torvik(Source):
     name = "torvik"
     raw_extension = "csv"
+
+    def fetch(self, session: requests.Session | None = None) -> bytes:
+        """Torvik's CSV; a recent file uploaded to data/manual/ wins (see ncaawbb.manual)."""
+        today = manual.run_today()
+        upload = manual.find("team_results", self.season, today, manual.run_max_days())
+        self.note = None
+        if upload and manual.is_fresh(upload[1], today):
+            self.note = f"manual upload from {upload[1]}"
+            return upload[0]
+        try:
+            return fetch_bytes(self.url, session)
+        except Exception:
+            if upload:
+                self.note = f"manual upload from {upload[1]} (Torvik unreachable)"
+                return upload[0]
+            raise
 
     @staticmethod
     def parse(raw: bytes) -> pd.DataFrame:

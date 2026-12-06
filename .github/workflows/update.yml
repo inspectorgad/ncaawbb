@@ -7,6 +7,10 @@ on:
     # run is harmless (same-day snapshot is just refreshed) and gives a failed
     # source such as Torvik another chance the same day.
     - cron: "43 16 * * *"   # 16:43 UTC ≈ 11:43 AM ET
+  # Torvik files uploaded by hand (data/manual/README.md) rebuild the site right away.
+  push:
+    branches: [main]
+    paths: ["data/manual/**"]
   workflow_dispatch:
     inputs:
       force:
@@ -30,6 +34,8 @@ jobs:
       active: ${{ steps.season.outputs.active }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history: the date of a manual Torvik upload is its commit date
 
       - uses: actions/setup-python@v5
         with:

@@ -14,6 +14,11 @@ max_failed_sources: 3
 # A failed source falls back to its last good download for up to this many days.
 stale_max_days: 3
 
+# Torvik files uploaded by hand to data/manual/ (see data/manual/README.md)
+# are used straight away for a day after upload, and as a fallback for this
+# many days.
+manual_max_days: 7
+
 # Women's sources. ESPN BPI (not offered for women), Haslametrics and
 # TeamRankings (no women's ratings found) and CollegeBasketballData (men's
 # games only) are not used; see the README.
