@@ -12,6 +12,16 @@ BartTorvik refuses GitHub's servers, so the daily job often can't download its w
 
 Next season, the files start with the new season's end year (2028 for 2027-28).
 
+## Or hand them to Claude Code
+
+Attach the two downloaded files in a Claude Code session on this repo and ask for them to be processed. It runs
+
+```bash
+python -m ncaawbb.tools.ingest_manual <file> <file>
+```
+
+which recognizes each file by its contents (so a browser's " (1)" rename doesn't matter), checks it with the site's own parsers and team list, reports how current it is, and copies it here under the right name. Committing the files to `main` then starts the update.
+
 ## How long an upload counts
 
 - **The day you upload it and the next day:** used straight away, without trying Torvik first.
@@ -22,5 +32,5 @@ So uploading once or twice a week keeps Torvik's data reasonably current; daily 
 
 ## If something looks wrong
 
-- **The file names must match exactly** (`<season>_team_results.csv`, `<season>_super_sked.csv`). A browser that adds " (1)" to a name will make the upload be ignored.
+- **When uploading on GitHub, the file names must match exactly** (`<season>_team_results.csv`, `<season>_super_sked.csv`). A browser that adds " (1)" to a name will make the upload be ignored. (The Claude Code route renames them for you.)
 - **A file that can't be read** (for example an HTML page saved by mistake) is skipped, and the run log says so; the rest of the site still updates.

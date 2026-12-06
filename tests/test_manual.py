@@ -91,3 +91,21 @@ def test_unreadable_upload_is_skipped(tmp_path, monkeypatch):
 def test_upload_date_comes_from_git(tmp_path):
     # a file outside git history: an uncommitted local file counts as today; a missing one is None
     assert manual.uploaded_on(tmp_path / "nope.csv") is None
+
+
+def test_ingest_recognizes_files_by_content(tmp_path, monkeypatch, fixtures_dir, capsys):
+    from ncaawbb.tools import ingest_manual
+
+    out = tmp_path / "manual"
+    monkeypatch.setattr(manual, "MANUAL_DIR", out)
+    renamed = tmp_path / "2027_team_results (1).csv"
+    renamed.write_bytes(gzip.decompress((fixtures_dir / "torvik_2027_team_results.csv.gz").read_bytes()))
+    sked = tmp_path / "download.csv"
+    sked.write_bytes(gzip.decompress((fixtures_dir / "sked_torvik_2027.csv.gz").read_bytes()))
+    page = tmp_path / "page.csv"
+    page.write_text("<!DOCTYPE html><title>Verifying your browser</title>")
+    assert ingest_manual.main([str(renamed), str(sked), "--season", "2027"]) == 0
+    assert (out / "2027_team_results.csv").read_bytes() == renamed.read_bytes()
+    assert (out / "2027_super_sked.csv").read_bytes() == sked.read_bytes()
+    assert ingest_manual.main([str(page), "--season", "2027"]) == 1
+    assert "web page" in capsys.readouterr().out
