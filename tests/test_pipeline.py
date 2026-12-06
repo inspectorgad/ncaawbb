@@ -83,12 +83,18 @@ def test_broken_source_falls_back_to_recent_cache(fixtures_dir, tmp_path):
 
 def test_main_exit_code(fixtures_dir, tmp_path, monkeypatch):
     paths = make_paths(tmp_path)
+    fresh_paths = pipeline.Paths
     monkeypatch.setattr(pipeline, "Paths", lambda: paths)
     assert pipeline.main(["--fixtures", str(fixtures_dir), "--date", "2026-12-01"]) == 0
     broken = copy_fixtures(fixtures_dir, tmp_path / "fx", drop=("torvik", "warrennolan", "ncaa_net"))
     for name in ("torvik", "warrennolan", "ncaa_net"):
         (broken / f"{name}_broken.txt").write_text("nothing useful")
-    # same cache dir => two go stale and one fails, which counts toward the failure limit
+    # same cache dir: Torvik, Warren Nolan NET, ELO and polls run on saved data (stale), which is fine;
+    # only ncaa_net (never saved) has nothing
+    assert pipeline.main(["--fixtures", str(broken), "--date", "2026-12-02"]) == 0
+    # empty cache: three sources with no data at all is too many
+    fresh = fresh_paths(cache=tmp_path / "fresh" / "cache", site_data=tmp_path / "fresh" / "site", raw=None)
+    monkeypatch.setattr(pipeline, "Paths", lambda: fresh)
     assert pipeline.main(["--fixtures", str(broken), "--date", "2026-12-02"]) == 1
 
 

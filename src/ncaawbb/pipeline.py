@@ -214,7 +214,9 @@ def main(argv: list[str] | None = None) -> int:
     except RuntimeError as exc:
         log.error("%s", exc)
         return 1
-    broken = [s.source for s in statuses if s.status in ("failed", "stale")]
+    # Only sources with no data at all count: half the sources come from one site (Warren Nolan),
+    # so an outage there would otherwise block the deploy even with its saved data in use.
+    broken = [s.source for s in statuses if s.status == "failed"]
     limit = load_sources_config().get("max_failed_sources", 3)
     if len(broken) >= limit:
         log.error("too many sources failed today: %s", broken)

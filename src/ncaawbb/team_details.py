@@ -169,7 +169,8 @@ def build(
                     "result": ("W" if pts > opp_pts else "L") if final else None,
                     "score": f"{pts}-{opp_pts}" if final else None,
                     "note": None,
-                    "pred": preds.get(team_id, {}).get(str(g["id"])),
+                    "pred": preds.get(team_id, {}).get(
+                        predictions.game_key(g["date"], g["home"], g["away"]) if g["home"] and g["away"] else ""),
                 }
             )
     return out

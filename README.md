@@ -254,7 +254,7 @@ The **Games** tab shows every scheduled game involving a D1 team, one day at a t
 - **Stretch:** the gap between the two teams is multiplied by **1.5**, keeping their combined total. Early in the season the ratings under-state how lopsided women's games are: across the season's first 1,300 D1 games, real margins ran about 1.5 times the ratings' margins.
 - **Home court:** worth **2.6 points**, so the home team gets +1.3 and the visitor −1.3. Nothing is added at neutral sites.
 - **Win %:** comes from the predicted margin, assuming the real margin typically misses by about **12 points**.
-- **Updates and locking:** predictions are refreshed each morning, and **locked** at 10 AM Eastern on game day (the morning run makes the final one; the backup run leaves that day's games alone, since some tip off at 11). The record counts only locked predictions.
+- **Updates and locking:** games in the next 7 days are predicted, refreshed each morning, and **locked** at 10 AM Eastern on game day (the morning run makes the final one; the backup run leaves that day's games alone, since some tip off at 11). The record counts only locked predictions.
 
 **Where the numbers come from:** `python -m ncaawbb.tools.calibrate` re-predicts every completed D1 game with the current ratings and fits the stretch and home court by least squares; the typical miss is what's left over, plus 15% because those ratings already knew the results. On Dec 1, 2026 it gave a stretch of 1.50, home court 2.6 points and a typical miss of 12.0 points. Re-run it during the season and update `config/weights.yaml`.
 
@@ -354,7 +354,7 @@ Composite weights and prediction settings live in `config/weights.yaml`, and the
 - **Cache-busting:** each deploy gives `app.js` and `styles.css` a new versioned address (`app.js?v=<commit>-<run>`), so a normal reload shows a new deploy instead of a cached copy.
 - **Run it by hand:** Actions → *Daily update* → *Run workflow*. A manual run works in the off-season too.
 - **`.github/workflows/tests.yml`:** runs the tests on every push.
-- **If a run fails** (three or more sources down), GitHub emails you and the previous site stays up.
+- **If a run fails** (three or more sources with no data at all; a source running on its saved data doesn't count), GitHub emails you and the previous site stays up.
 
 **One-time setup, after this code is on `main`:**
 1. Settings → Pages → *Build and deployment* → Source: **GitHub Actions**.
