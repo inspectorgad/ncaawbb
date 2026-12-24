@@ -151,3 +151,18 @@ def test_polls(raw):
 def test_polls_page_without_poll_tables_is_an_error():
     with pytest.raises(ValueError):
         REGISTRY["warrennolan_polls"].parse(b"<table><tr><th>x</th></tr><tr><td>1</td></tr></table>")
+
+
+def test_warrennolan_new_layout(fixtures_dir):
+    """Warren Nolan's Dec 2026 redesign: new address, rank column renamed to "Rank"."""
+    import gzip
+
+    from ncaawbb.crosswalk import Crosswalk
+
+    raw = gzip.decompress((fixtures_dir / "warrennolan_net_new_layout_2027.html.gz").read_bytes())
+    df = REGISTRY["warrennolan"].parse(raw)
+    validate_wide(df, "warrennolan")
+    assert len(df) == 363 and df["net_rank"].min() == 1
+    mapped, unmatched = Crosswalk.load().apply("warrennolan", df)
+    assert unmatched == [] and len(mapped) == 363
+    assert REGISTRY["warrennolan"].data_through(raw, dt.date(2026, 12, 24)) == dt.date(2026, 12, 23)

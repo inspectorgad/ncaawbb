@@ -33,12 +33,16 @@ class WarrenNolan(Source):
 
     @staticmethod
     def parse(raw: bytes) -> pd.DataFrame:
-        t = html_table(raw, {"Team", "Record", "NET Rank"})
+        # The Dec 2026 redesign renamed the column "NET Rank" -> "Rank".
+        try:
+            t, col = html_table(raw, {"Team", "Record", "NET Rank"}), "NET Rank"
+        except ValueError:
+            t, col = html_table(raw, {"Team", "Record", "Rank"}), "Rank"
         out = pd.DataFrame(
             {
                 "source_name": t["Team"].astype(str).str.strip(),
                 "record": t["Record"].astype(str),
-                "net_rank": pd.to_numeric(t["NET Rank"], errors="coerce"),
+                "net_rank": pd.to_numeric(t[col], errors="coerce"),
             }
         )
         out["wins"], out["losses"] = split_record(out["record"])
