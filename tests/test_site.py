@@ -18,3 +18,10 @@ def test_workflow_versions_the_assets():
     step = workflow.index("Version asset URLs")
     assert step < workflow.index("Upload site")
     assert "site/index.html site/guide.html" in workflow
+
+
+def test_workflow_checks_out_latest_main():
+    """Each queued run must see every file uploaded so far, not just its own commit."""
+    workflow = (PROJECT_ROOT / ".github" / "workflows" / "update.yml").read_text(encoding="utf-8")
+    checkout = workflow[workflow.index("actions/checkout"):workflow.index("actions/setup-python")]
+    assert "ref: main" in checkout and "fetch-depth: 0" in checkout

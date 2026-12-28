@@ -35,6 +35,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # Always the latest main, not the commit that started the run: an upload of two
+          # files makes two commits and two runs (queued one after the other), and the run
+          # for the first commit would otherwise miss the second file and the other run's
+          # history commit.
+          ref: main
           fetch-depth: 0   # full history: the date of a manual Torvik upload is its commit date
 
       - uses: actions/setup-python@v5
