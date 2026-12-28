@@ -311,7 +311,8 @@ The badges under the title show each source's status on the latest run:
 - **Stale** (amber dot): today's download failed, so the last good data (up to 3 days old) is in use.
 - **Failed** (red dot): no usable data.
 - **Not yet this season** (hollow dot): the source still shows last season, e.g. the NCAA's NET before early December.
-- **(backup)** after OK: the source ran on its fallback today. Hover the badge for which one.
+- **Uploaded** (blue dot): the source ran on a Torvik file you uploaded by hand (see *Uploading Torvik's files by hand*). Hover the badge for the upload date.
+- **(backup)** after OK: the source ran on another fallback today, such as ESPN's scores. Hover the badge for which one.
 
 **Uploading Torvik's files by hand:** download Torvik's two women's files in a browser and upload them to `data/manual/` on GitHub; the upload starts an update that uses them. Step-by-step instructions are in [data/manual/README.md](data/manual/README.md). An upload is used straight away for a day, and as a fallback for up to 7 days.
 

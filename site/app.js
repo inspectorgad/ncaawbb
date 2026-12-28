@@ -38,7 +38,7 @@ const HELP = {
 const helpLink = (href, text) =>
   `<a class="help-link" href="${href}">ⓘ ${text}</a>`;
 const STATUS_TEXT = {
-  ok: "OK", stale: "Stale", failed: "Failed", not_current: "Not yet this season", not_configured: "No API key",
+  ok: "OK", stale: "Stale", uploaded: "Uploaded", failed: "Failed", not_current: "Not yet this season", not_configured: "No API key",
 };
 
 const state = {
@@ -209,18 +209,24 @@ function renderHeader() {
   const when = new Date(meta.generated_at);
   $("#updated").textContent = `Data as of ${meta.as_of} · updated ${when.toLocaleString([], {
     dateStyle: "medium", timeStyle: "short" })}`;
+  // A source that ran on a Torvik file uploaded by hand shows "Uploaded", like the men's dashboard
+  const shown = (s) => (s.status === "ok" && /^manual upload/.test(s.note || "") ? "uploaded" : s.status);
   $("#badges").innerHTML = meta.sources.map((s) => {
     const label = SOURCE_LABELS[s.source] || s.source;
-    const detail = s.status === "ok" ? `${s.teams} teams${s.note ? ` (${s.note})` : ""}`
+    const status = shown(s);
+    const uploadDate = (/(\d{4}-\d{2}-\d{2})/.exec(s.note || "") || [])[1];
+    const detail = status === "uploaded"
+        ? `using your uploaded file from ${uploadDate || "recently"}${/unreachable/.test(s.note) ? " (Torvik unreachable)" : ""}`
+      : s.status === "ok" ? `${s.teams} teams${s.note ? ` (${s.note})` : ""}`
       : s.status === "stale" ? `using data from ${s.data_date}`
       : s.status === "not_current" ? `latest data ${s.data_date}`
       : s.status === "not_configured" ? "add the API key as a GitHub Actions secret"
       : (s.error || "");
-    return `<span class="badge" data-status="${s.status}" title="${esc(label)}: ${esc(STATUS_TEXT[s.status])} – ${esc(detail)}">
-      <span class="dot" aria-hidden="true"></span>${esc(label)}<span class="muted">· ${esc(STATUS_TEXT[s.status] || s.status)}${s.note ? " (backup)" : ""}</span></span>`;
+    return `<span class="badge" data-status="${status}" title="${esc(label)}: ${esc(STATUS_TEXT[status])} – ${esc(detail)}">
+      <span class="dot" aria-hidden="true"></span>${esc(label)}<span class="muted">· ${esc(STATUS_TEXT[status] || status)}${s.note && status !== "uploaded" ? " (backup)" : ""}</span></span>`;
   }).join("");
   const counts = {};
-  meta.sources.forEach((s) => { counts[s.status] = (counts[s.status] || 0) + 1; });
+  meta.sources.forEach((s) => { const k = shown(s); counts[k] = (counts[k] || 0) + 1; });
   $("#sources-summary").textContent = "Sources: " + Object.entries(counts)
     .map(([k, n]) => `${n} ${k === "not_current" ? "not yet this season" : STATUS_TEXT[k].toLowerCase()}`).join(" · ");
   // always open on wide screens (the summary line is hidden there)
