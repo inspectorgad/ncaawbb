@@ -29,7 +29,7 @@ sources:
   warrennolan_elo:
     enabled: true
     # Chess-style ELO from wins and losses (margins are not used).
-    url: "https://www.warrennolan.com/basketballw/{season}/elo"
+    url: "https://www.warrennolan.com/womens-college-basketball/d1/{season}/elo/rankings"
   inhouse:
     enabled: true
     # Our own rating, fit to this season's scores. The same file also feeds
@@ -37,7 +37,7 @@ sources:
     url: "https://barttorvik.com/ncaaw/{season}_super_sked.csv"
   warrennolan:
     enabled: true
-    url: "https://www.warrennolan.com/basketballw/{season}/net"
+    url: "https://www.warrennolan.com/womens-college-basketball/d1/{season}/net/rankings"
   ncaa_net:
     enabled: true
     # Usually first published in early December; skipped until it covers this season.
@@ -45,4 +45,4 @@ sources:
   warrennolan_polls:
     enabled: true
     # AP and Coaches polls (top 25); display only, not in the composite.
-    url: "https://www.warrennolan.com/basketballw/{season}/polls"
+    url: "https://www.warrennolan.com/womens-college-basketball/d1/{season}/polls/top-25"
